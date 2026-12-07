@@ -562,6 +562,10 @@ canvas#board {
 
 .mini:hover { color: var(--accent); border-color: #F1CBB4; }
 
+.mini.off { color: #B9AC9D; background: #F6EEE3; }
+
+.mini.off:hover { color: var(--accent); border-color: #F1CBB4; }
+
 .canvas-wrap:fullscreen {
   background: #0B1226;
   display: flex;

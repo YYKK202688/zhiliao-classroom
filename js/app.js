@@ -27,6 +27,93 @@
   var lastTs = performance.now();
   var stepIndex = -1;
 
+  /* ---------------- 语音解说（Web Speech API，离线可用） ---------------- */
+  var Voice = (function () {
+    var supported = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    var enabled = true;
+    var zhVoice = null;
+
+    try { enabled = localStorage.getItem('zhiliao.voice') !== 'off'; } catch (e) {}
+
+    function pick() {
+      try {
+        var vs = speechSynthesis.getVoices() || [];
+        if (!vs.length) return;
+        var zh = vs.filter(function (v) { return /^zh/i.test(v.lang || ''); });
+        if (!zh.length) { zhVoice = null; return; }
+        var pref = ['Xiaoxiao', '晓晓', 'Huihui', '慧慧', 'Kangkang', '康康', 'Yaoyao', 'Ting', '婷', 'Google'];
+        for (var p = 0; p < pref.length; p++) {
+          for (var i = 0; i < zh.length; i++) {
+            if (zh[i].name.indexOf(pref[p]) >= 0) { zhVoice = zh[i]; return; }
+          }
+        }
+        zhVoice = zh[0];
+      } catch (e) {}
+    }
+    if (supported) {
+      pick();
+      try { speechSynthesis.onvoiceschanged = pick; } catch (e) {}
+    }
+
+    function strip(s) {
+      return String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function speak(text, rate) {
+      if (!supported || !enabled) return;
+      text = strip(text);
+      if (!text) return;
+      try {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        if (zhVoice) u.voice = zhVoice;
+        u.lang = (zhVoice && zhVoice.lang) || 'zh-CN';
+        u.rate = Math.max(0.5, Math.min(2, rate || 1));
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function stop() {
+      if (!supported) return;
+      try { speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    return {
+      supported: supported,
+      isEnabled: function () { return enabled; },
+      setEnabled: function (on) {
+        enabled = !!on;
+        try { localStorage.setItem('zhiliao.voice', on ? 'on' : 'off'); } catch (e) {}
+        if (!on) stop();
+      },
+      isSpeaking: function () {
+        if (!supported) return false;
+        try { return speechSynthesis.speaking; } catch (e) { return false; }
+      },
+      speak: speak,
+      stop: stop
+    };
+  })();
+
+  function speakStep(idx, force) {
+    if (!state.lesson || !state.playing || !Voice.isEnabled()) return;
+    var st = state.lesson.steps[idx];
+    if (!st) return;
+    var nextT = idx + 1 < state.lesson.steps.length ? state.lesson.steps[idx + 1].t : state.lesson.duration;
+    if (!force && nextT - state.t < 1.2) return; // 本步快播完了，等读下一步
+    stepIndex = idx;
+    Voice.speak(st.text, state.speed);
+  }
+
+  function speakCurrent(force) {
+    if (!state.lesson) return;
+    var idx = -1;
+    for (var i = 0; i < state.lesson.steps.length; i++) {
+      if (state.t >= state.lesson.steps[i].t) idx = i;
+    }
+    if (idx >= 0) speakStep(idx, force);
+  }
+
   /* ---------------- 进度 ---------------- */
   var PKEY = 'zhiliao.progress.v1';
   var progress = {};
@@ -175,6 +262,7 @@
     state.lesson = l;
     state.t = 0;
     state.playing = false;
+    Voice.stop();
     stepIndex = -1;
     resetParams();
 
@@ -341,12 +429,18 @@
     }
     state.playing = p;
     setPlayIcon(p);
-    if (p) hint.classList.add('hide');
+    if (p) {
+      hint.classList.add('hide');
+      speakCurrent(false);
+    } else {
+      Voice.stop();
+    }
     dirty = true;
   }
 
   function onEnd() {
     state.playing = false;
+    Voice.stop();
     setPlayIcon(false);
     hint.classList.remove('hide');
     hint.textContent = '这一课学完啦 · 点“课后小测”检查一下';
@@ -398,6 +492,7 @@
         btns[j].classList.toggle('on', j === idx);
         btns[j].classList.toggle('done', j < idx);
       }
+      if (state.playing) speakStep(idx, false);
     }
   }
 
@@ -430,6 +525,7 @@
     state.speed = parseFloat(b.dataset.s);
     var all = $('#speed').querySelectorAll('button');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+    if (state.playing && Voice.isSpeaking()) speakCurrent(true);
   });
 
   $('#fsBtn').addEventListener('click', function () {
@@ -467,11 +563,32 @@
     setPlaying(true);
   });
 
+  /* ---------------- 语音开关 ---------------- */
+  var voiceBtn = $('#voiceBtn');
+  if (Voice.supported && voiceBtn) {
+    var syncVoiceBtn = function () {
+      var on = Voice.isEnabled();
+      voiceBtn.textContent = on ? '🔊' : '🔇';
+      voiceBtn.classList.toggle('off', !on);
+      voiceBtn.title = on ? '关闭语音解说' : '开启语音解说';
+    };
+    syncVoiceBtn();
+    voiceBtn.addEventListener('click', function () {
+      Voice.setEnabled(!Voice.isEnabled());
+      syncVoiceBtn();
+      toast(Voice.isEnabled() ? '语音解说已开启' : '语音解说已关闭');
+      if (Voice.isEnabled() && state.playing) speakCurrent(true);
+    });
+  } else if (voiceBtn) {
+    voiceBtn.hidden = true;
+  }
+
   /* ---------------- 测验 ---------------- */
   function openQuiz() {
     var l = state.lesson;
     if (!l) return;
     state.playing = false;
+    Voice.stop();
     setPlayIcon(false);
 
     $('#quizQ').textContent = l.quiz.q;
