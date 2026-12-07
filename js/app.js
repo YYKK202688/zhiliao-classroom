@@ -1,0 +1,595 @@
+/* 知了课堂 · 播放器与交互（原生 DOM） */
+(function () {
+  'use strict';
+
+  var L_ALL = window.LESSONS || window.LESSONS;
+  var DRAW = window.DRAW || {};
+  var $ = function (s) { return document.querySelector(s); };
+
+  var canvas = $('#board');
+  var ctx = canvas.getContext('2d');
+  var stageWrap = document.querySelector('.canvas-wrap');
+  var hint = $('#playHint');
+
+  var state = {
+    stage: '小学',
+    subject: '全部',
+    lesson: null,
+    t: 0,
+    playing: false,
+    speed: 1,
+    params: {},
+    manual: {},
+    scale: 1
+  };
+
+  var dirty = true;
+  var lastTs = performance.now();
+  var stepIndex = -1;
+
+  /* ---------------- 进度 ---------------- */
+  var PKEY = 'zhiliao.progress.v1';
+  var progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(PKEY) || '{}') || {};
+  } catch (e) { progress = {}; }
+
+  function saveProgress() {
+    try { localStorage.setItem(PKEY, JSON.stringify(progress)); } catch (e) {}
+  }
+
+  function doneCount() {
+    return L_ALL.filter(function (l) { return progress[l.id]; }).length;
+  }
+
+  /* ---------------- 尺寸 ---------------- */
+  function fit() {
+    var w = stageWrap.clientWidth;
+    if (!w) return;
+    if (document.fullscreenElement === stageWrap) {
+      var lim = stageWrap.clientHeight * 16 / 9;
+      if (lim > 0 && lim < w) w = lim;
+    }
+    var h = w * 9 / 16;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    state.scale = (w * dpr) / 960;
+    dirty = true;
+  }
+
+  /* ---------------- 侧栏 ---------------- */
+  var STAGES = ['小学', '初中', '高中'];
+
+  function subjectsOf(stage) {
+    var set = [];
+    L_ALL.forEach(function (l) {
+      if (l.stage === stage && set.indexOf(l.subject) < 0) set.push(l.subject);
+    });
+    return set;
+  }
+
+  function renderStageTabs() {
+    var box = $('#stageTabs');
+    box.innerHTML = '';
+    STAGES.forEach(function (st) {
+      var b = document.createElement('button');
+      b.textContent = st;
+      if (st === state.stage) b.classList.add('on');
+      b.addEventListener('click', function () {
+        if (state.stage === st) return;
+        state.stage = st;
+        state.subject = '全部';
+        renderStageTabs();
+        renderSubjectTabs();
+        var first = L_ALL.filter(function (l) { return l.stage === st; })[0];
+        if (first) load(first.id);
+        renderList();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderSubjectTabs() {
+    var box = $('#subjectTabs');
+    box.innerHTML = '';
+    var subs = ['全部'].concat(subjectsOf(state.stage));
+    subs.forEach(function (sb) {
+      var b = document.createElement('button');
+      b.textContent = sb;
+      if (sb === state.subject) b.classList.add('on');
+      b.addEventListener('click', function () {
+        state.subject = sb;
+        renderSubjectTabs();
+        renderList();
+        var first = filtered()[0];
+        if (first) load(first.id);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function filtered() {
+    return L_ALL.filter(function (l) {
+      return l.stage === state.stage && (state.subject === '全部' || l.subject === state.subject);
+    });
+  }
+
+  function renderList() {
+    var box = $('#lessonList');
+    box.innerHTML = '';
+    filtered().forEach(function (l) {
+      var b = document.createElement('button');
+      b.className = 'lesson-card' +
+        (state.lesson && l.id === state.lesson.id ? ' on' : '') +
+        (progress[l.id] ? ' done' : '');
+      b.dataset.id = l.id;
+      b.innerHTML =
+        '<span class="num" style="background:' + l.color + '1f;color:' + l.color + '">' + l.no + '</span>' +
+        '<span class="lc-body"><span class="lc-title">' + l.title + '</span>' +
+        '<span class="lc-sub">' + l.subject + ' · ' + l.duration + ' 秒</span></span>' +
+        '<span class="lc-done" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () { load(l.id); });
+      box.appendChild(b);
+    });
+    var active = box.querySelector('.lesson-card.on');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderProgress() {
+    var n = doneCount();
+    $('#doneCount').textContent = n;
+    $('#ringText').textContent = n + ' / ' + L_ALL.length;
+    var arc = $('#ringArc');
+    var C = 2 * Math.PI * 26;
+    arc.style.strokeDashoffset = String(C * (1 - n / L_ALL.length));
+  }
+
+  /* ---------------- 课程 ---------------- */
+  function kfVal(kfs, t) {
+    if (!kfs || !kfs.length) return 0;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (var i = 0; i < kfs.length - 1; i++) {
+      var a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        if (b[0] === a[0]) return b[1];
+        return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
+      }
+    }
+    return kfs[kfs.length - 1][1];
+  }
+
+  function resetParams() {
+    state.params = {};
+    state.manual = {};
+    (state.lesson.params || []).forEach(function (pm) {
+      state.params[pm.key] = kfVal(pm.keyframes, 0);
+    });
+  }
+
+  function load(id) {
+    var l = L_ALL.filter(function (x) { return x.id === id; })[0];
+    if (!l) return;
+    state.lesson = l;
+    state.t = 0;
+    state.playing = false;
+    stepIndex = -1;
+    resetParams();
+
+    $('#stageTag').textContent = l.stage;
+    $('#subjectTag').textContent = l.subject;
+    $('#durationTag').textContent = l.duration + ' 秒动画';
+    $('#lessonTitle').textContent = l.title;
+    $('#lessonSub').textContent = l.sub;
+    $('#timeTotal').textContent = fmt(l.duration);
+    $('#timeCur').textContent = '00:00';
+
+    var seek = $('#seek');
+    seek.max = String(l.duration);
+    seek.value = '0';
+
+    $('#quizBtn').textContent = progress[l.id] ? '已掌握 ✓' : '课后小测';
+
+    renderParams();
+    renderSteps();
+    renderNotes();
+
+    hint.classList.remove('hide');
+    hint.textContent = '▶ 点击播放，跟着动画学一遍';
+    setPlayIcon(false);
+
+    renderList();
+    renderProgress();
+    fit();
+    dirty = true;
+  }
+
+  function fmtParam(v, pm) {
+    if (pm.step >= 1) return String(Math.round(v));
+    return Number(v).toFixed(1);
+  }
+
+  function renderParams() {
+    var box = $('#params');
+    box.innerHTML = '';
+    var list = state.lesson.params || [];
+    if (!list.length) { box.hidden = true; return; }
+    box.hidden = false;
+
+    list.forEach(function (pm) {
+      var el = document.createElement('div');
+      el.className = 'param';
+      el.innerHTML =
+        '<label>' + pm.label + '　<b><span data-val>0</span>' + (pm.unit ? ' ' + pm.unit : '') + '</b></label>' +
+        '<input type="range" min="' + pm.min + '" max="' + pm.max + '" step="' + pm.step + '" value="' + pm.value + '">';
+
+      var input = el.querySelector('input');
+      var valSpan = el.querySelector('[data-val]');
+      pm._el = { input: input, val: valSpan };
+
+      input.addEventListener('input', function () {
+        state.manual[pm.key] = true;
+        state.params[pm.key] = parseFloat(input.value);
+        valSpan.textContent = fmtParam(state.params[pm.key], pm);
+        if (state.lesson.id === 'frac' && pm.key === 'n') {
+          var kp = state.lesson.params.filter(function (x) { return x.key === 'k'; })[0];
+          if (kp && kp._el) {
+            var n = Math.round(state.params.n);
+            kp._el.input.max = String(n);
+            if (state.params.k > n) {
+              state.params.k = n;
+              kp._el.input.value = String(n);
+              kp._el.val.textContent = String(n);
+            }
+          }
+        }
+        dirty = true;
+      });
+
+      input.value = String(state.params[pm.key]);
+      valSpan.textContent = fmtParam(state.params[pm.key], pm);
+      box.appendChild(el);
+    });
+
+    if (state.lesson.id === 'frac') {
+      var kp2 = list.filter(function (x) { return x.key === 'k'; })[0];
+      if (kp2 && kp2._el) {
+        var n2 = Math.round(state.params.n);
+        kp2._el.input.max = String(n2);
+        if (state.params.k > n2) {
+          state.params.k = n2;
+          kp2._el.input.value = String(n2);
+        }
+      }
+    }
+  }
+
+  function syncParams() {
+    (state.lesson.params || []).forEach(function (pm) {
+      if (!pm._el) return;
+
+      if (state.lesson.id === 'frac' && pm.key === 'k') {
+        var nm = Math.max(1, Math.round(state.params.n));
+        pm._el.input.max = String(nm);
+        if (state.params.k > nm) state.params.k = nm;
+      }
+
+      if (!state.manual[pm.key]) {
+        var v = kfVal(pm.keyframes, state.t);
+        state.params[pm.key] = v;
+        pm._el.val.textContent = fmtParam(v, pm);
+        pm._el.input.value = String(v);
+      }
+    });
+  }
+
+  function renderSteps() {
+    var box = $('#stepList');
+    box.innerHTML = '';
+    state.lesson.steps.forEach(function (st, i) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.className = 'step-btn';
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + st.text + '</span>';
+      b.addEventListener('click', function () {
+        state.t = Math.min(st.t, state.lesson.duration);
+        state.manual = {};
+        $('#seek').value = String(state.t);
+        stepIndex = -1;
+        setPlaying(true);
+        dirty = true;
+      });
+      li.appendChild(b);
+      box.appendChild(li);
+    });
+  }
+
+  function renderNotes() {
+    var box = $('#notes');
+    box.innerHTML = '';
+    state.lesson.notes.forEach(function (n) {
+      var li = document.createElement('li');
+      li.innerHTML = n;
+      box.appendChild(li);
+    });
+    $('#formula').innerHTML = state.lesson.formula || '';
+  }
+
+  /* ---------------- 播放 ---------------- */
+  function fmt(s) {
+    s = Math.max(0, Math.round(s));
+    var m = Math.floor(s / 60);
+    var ss = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  function setPlayIcon(playing) {
+    var svg = $('#playIcon');
+    if (!svg) return;
+    svg.innerHTML = playing
+      ? '<path d="M8 5h3v14H8zM13 5h3v14h-3z"></path>'
+      : '<path d="M8 5.5v13a1 1 0 0 0 1.5.87l10-6.5a1 1 0 0 0 0-1.74l-10-6.5A1 1 0 0 0 8 5.5z"></path>';
+  }
+
+  function setPlaying(p) {
+    if (!state.lesson) return;
+    if (p && state.t >= state.lesson.duration - 0.02) {
+      state.t = 0;
+      state.manual = {};
+    }
+    state.playing = p;
+    setPlayIcon(p);
+    if (p) hint.classList.add('hide');
+    dirty = true;
+  }
+
+  function onEnd() {
+    state.playing = false;
+    setPlayIcon(false);
+    hint.classList.remove('hide');
+    hint.textContent = '这一课学完啦 · 点“课后小测”检查一下';
+    toast(progress[state.lesson.id] ? '已经掌握过啦，再听一遍也很好' : '学完啦，做个小测巩固一下');
+  }
+
+  function tick(now) {
+    var dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (state.lesson && state.playing) {
+      state.t += dt * state.speed;
+      if (state.t >= state.lesson.duration) {
+        state.t = state.lesson.duration;
+        onEnd();
+      }
+      dirty = true;
+    }
+
+    if (state.lesson) {
+      syncParams();
+      updateUi();
+      if (dirty) {
+        ctx.setTransform(state.scale, 0, 0, state.scale, 0, 0);
+        ctx.clearRect(0, 0, 960, 540);
+        if (DRAW[state.lesson.id]) DRAW[state.lesson.id](ctx, state.t, state.params);
+        dirty = false;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateUi() {
+    var L = state.lesson;
+    var seek = $('#seek');
+    if (document.activeElement !== seek) seek.value = String(state.t);
+    $('#timeCur').textContent = fmt(state.t);
+
+    var idx = 0;
+    for (var i = 0; i < L.steps.length; i++) {
+      if (state.t >= L.steps[i].t) idx = i;
+    }
+    if (idx !== stepIndex) {
+      stepIndex = idx;
+      $('#stepBadge').textContent = '第 ' + (idx + 1) + ' 步';
+      $('#captionText').textContent = L.steps[idx].text;
+      var btns = $('#stepList').querySelectorAll('.step-btn');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.toggle('on', j === idx);
+        btns[j].classList.toggle('done', j < idx);
+      }
+    }
+  }
+
+  /* ---------------- 事件 ---------------- */
+  $('#playBtn').addEventListener('click', function () {
+    if (!state.lesson) return;
+    if (!state.playing && state.t >= state.lesson.duration - 0.02) {
+      state.t = 0;
+      state.manual = {};
+    }
+    setPlaying(!state.playing);
+  });
+
+  canvas.addEventListener('click', function () {
+    if (!state.lesson) return;
+    setPlaying(!state.playing);
+  });
+
+  $('#seek').addEventListener('input', function () {
+    if (!state.lesson) return;
+    state.t = parseFloat(this.value);
+    state.manual = {};
+    stepIndex = -1;
+    dirty = true;
+  });
+
+  $('#speed').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    state.speed = parseFloat(b.dataset.s);
+    var all = $('#speed').querySelectorAll('button');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+  });
+
+  $('#fsBtn').addEventListener('click', function () {
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+        return;
+      }
+      var p = stageWrap.requestFullscreen();
+      if (p && p.then) {
+        p.then(function () {
+          if (screen.orientation && screen.orientation.lock) {
+            var lock = screen.orientation.lock('landscape');
+            if (lock && lock.catch) lock.catch(function () {});
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  });
+
+  document.addEventListener('fullscreenchange', function () {
+    setTimeout(fit, 60);
+  });
+
+  $('#replayBtn').addEventListener('click', function () {
+    if (!state.lesson) return;
+    state.t = 0;
+    state.manual = {};
+    resetParams();
+    renderParams();
+    hint.classList.remove('hide');
+    hint.textContent = '▶ 点击播放，跟着动画学一遍';
+    $('#seek').value = '0';
+    stepIndex = -1;
+    setPlaying(true);
+  });
+
+  /* ---------------- 测验 ---------------- */
+  function openQuiz() {
+    var l = state.lesson;
+    if (!l) return;
+    state.playing = false;
+    setPlayIcon(false);
+
+    $('#quizQ').textContent = l.quiz.q;
+    var box = $('#quizOptions');
+    box.innerHTML = '';
+    var letters = ['A', 'B', 'C', 'D'];
+    var fb = $('#quizFeedback');
+    fb.hidden = true;
+    fb.className = 'feedback';
+
+    l.quiz.opts.forEach(function (opt, i) {
+      var b = document.createElement('button');
+      b.innerHTML = '<span class="k">' + letters[i] + '</span><span>' + opt + '</span>';
+      b.addEventListener('click', function () {
+        if (b.dataset.locked === '1') return;
+        fb.hidden = false;
+        if (i === l.quiz.answer) {
+          b.classList.add('right');
+          for (var q = 0; q < box.children.length; q++) box.children[q].dataset.locked = '1';
+          fb.className = 'feedback';
+          fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why;
+          markDone(l);
+        } else {
+          b.classList.add('wrong');
+          fb.className = 'feedback bad';
+          fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '');
+        }
+      });
+      box.appendChild(b);
+    });
+
+    $('#modal').hidden = false;
+  }
+
+  function closeQuiz() {
+    $('#modal').hidden = true;
+  }
+
+  $('#quizBtn').addEventListener('click', openQuiz);
+  $('#closeModal').addEventListener('click', closeQuiz);
+  $('#modal').addEventListener('click', function (e) {
+    if (e.target === $('#modal')) closeQuiz();
+  });
+
+  function markDone(l) {
+    if (progress[l.id]) return;
+    progress[l.id] = true;
+    saveProgress();
+    renderProgress();
+    renderList();
+    $('#quizBtn').textContent = '已掌握 ✓';
+    toast('又拿下一个知识点，真厉害呀');
+  }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = document.querySelector('.toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!$('#modal').hidden) {
+      if (e.key === 'Escape') closeQuiz();
+      return;
+    }
+    if (!state.lesson) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      setPlaying(!state.playing);
+    } else if (e.key === 'ArrowRight') {
+      state.t = Math.min(state.lesson.duration, state.t + 2);
+      state.manual = {};
+      stepIndex = -1;
+      dirty = true;
+    } else if (e.key === 'ArrowLeft') {
+      state.t = Math.max(0, state.t - 2);
+      state.manual = {};
+      stepIndex = -1;
+      dirty = true;
+    }
+  });
+
+  /* ---------------- 启动 ---------------- */
+  window.addEventListener('resize', function () {
+    clearTimeout(window.__fitTimer);
+    window.__fitTimer = setTimeout(fit, 80);
+  });
+
+  function applyHash() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return false;
+    var parts = h.split('@');
+    var l = L_ALL.filter(function (x) { return x.id === parts[0]; })[0];
+    if (!l) return false;
+    state.stage = l.stage;
+    state.subject = '全部';
+    renderStageTabs();
+    renderSubjectTabs();
+    load(l.id);
+    var tm = parseFloat(parts[1]);
+    if (!isNaN(tm)) {
+      state.t = Math.min(tm, l.duration);
+      $('#seek').value = String(state.t);
+      stepIndex = -1;
+      dirty = true;
+    }
+    hint.classList.add('hide');
+    return true;
+  }
+
+  renderStageTabs();
+  renderSubjectTabs();
+  renderProgress();
+  if (!applyHash()) load(L_ALL[0].id);
+  lastTs = performance.now();
+  requestAnimationFrame(tick);
+})();

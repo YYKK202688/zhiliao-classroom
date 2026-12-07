@@ -1,0 +1,19 @@
+{
+  "name": "知了课堂 · 核心知识动画微课",
+  "short_name": "知了课堂",
+  "description": "小学初中高中核心知识动画微课，43 节可交互动画，支持离线使用",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F1E8",
+  "theme_color": "#E8734A",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

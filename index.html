@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>知了课堂 · 小学初中高中核心知识动画微课</title>
+<!-- pwa:head -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#E8734A" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="知了课堂" />
+<!-- /pwa:head -->
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">知</div>
+      <div class="brand-text">
+        <h1>知了课堂</h1>
+        <p>把一个知识点，讲成一段小动画</p>
+      </div>
+    </div>
+
+    <div class="filter">
+      <div class="stage-tabs" id="stageTabs" role="tablist"></div>
+      <div class="subject-tabs" id="subjectTabs"></div>
+    </div>
+
+    <div class="lesson-list" id="lessonList"></div>
+
+    <div class="tip-card">
+      <b>三步学习法</b>
+      <p>① 看动画　② 用自己的话讲一遍　③ 做小测</p>
+    </div>
+
+    <div class="progress-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 64 64" class="ring">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#F0E2D2" stroke-width="7"></circle>
+          <circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="#E8734A" stroke-width="7"
+                  stroke-linecap="round" transform="rotate(-90 32 32)"
+                  stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+        </svg>
+        <span id="ringText">0/12</span>
+      </div>
+      <div class="progress-text">
+        <b>已掌握 <span id="doneCount">0</span> 个知识点</b>
+        <small>做完课后小测，就算真正学会啦</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+      <header class="player-head">
+        <div class="ph-left">
+          <div class="crumbs">
+            <span class="chip stage" id="stageTag">小学</span>
+            <span class="chip subj" id="subjectTag">数学</span>
+            <span class="sep">·</span>
+            <span id="durationTag">26 秒动画</span>
+          </div>
+          <h2 id="lessonTitle">分数的初步认识</h2>
+          <p id="lessonSub">把整体平均分，才有几分之一</p>
+        </div>
+        <div class="ph-right">
+          <button class="btn ghost" id="quizBtn">课后小测</button>
+          <button class="btn" id="replayBtn">重播</button>
+        </div>
+      </header>
+
+      <section class="stage">
+        <div class="canvas-wrap">
+          <canvas id="board" width="960" height="540"></canvas>
+          <div class="hint" id="playHint">▶ 点击播放，跟着动画学一遍</div>
+        </div>
+        <div class="narration">
+          <span class="badge" id="stepBadge">第 1 步</span>
+          <p id="captionText">准备好了吗？点击播放吧。</p>
+        </div>
+      </section>
+
+      <div class="controls">
+        <button class="play" id="playBtn" aria-label="播放">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="playIcon">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.87l10-6.5a1 1 0 0 0 0-1.74l-10-6.5A1 1 0 0 0 8 5.5z"></path>
+          </svg>
+        </button>
+        <div class="time"><span id="timeCur">00:00</span><span class="slash">/</span><span id="timeTotal">00:26</span></div>
+        <input class="seek" id="seek" type="range" min="0" max="26" step="0.01" value="0" aria-label="播放进度" />
+        <div class="speed" id="speed">
+          <button data-s="0.75">0.75×</button>
+          <button data-s="1" class="on">1×</button>
+          <button data-s="1.5">1.5×</button>
+          <button data-s="2">2×</button>
+        </div>
+        <button class="mini" id="fsBtn" title="全屏观看（横屏更清楚）" aria-label="全屏观看">全屏</button>
+      </div>
+
+      <div class="params" id="params" hidden></div>
+
+      <section class="panels">
+        <div class="panel">
+          <h3><i class="pdot"></i>分步讲解</h3>
+          <ol class="steps" id="stepList"></ol>
+        </div>
+        <div class="panel">
+          <h3><i class="pdot teal"></i>知识要点</h3>
+          <ul class="notes" id="notes"></ul>
+          <div class="formula" id="formula"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizQ">
+    <div class="modal-top">
+      <span class="quiz-tag">课后小测</span>
+      <button class="close" id="closeModal" aria-label="关闭">✕</button>
+    </div>
+    <h3 id="quizQ"></h3>
+    <div class="opts" id="quizOptions"></div>
+    <div class="feedback" id="quizFeedback" hidden></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/anim-core.js"></script>
+<script src="js/anim-easy.js"></script>
+<script src="js/anim-easy2.js"></script>
+<script src="js/anim-easy3.js"></script>
+<script src="js/anim-easy4.js"></script>
+<script src="js/anim-easy5.js"></script>
+<script src="js/anim-easy6.js"></script>
+<script src="js/anim-easy7.js"></script>
+<script src="js/anim-easy8.js"></script>
+<script src="js/anim-easy9.js"></script>
+<script src="js/anim-easy10.js"></script>
+<script src="js/anim-easy11.js"></script>
+<script src="js/anim-easy12.js"></script>
+<script src="js/anim-easy13.js"></script>
+<script src="js/anim-easy14.js"></script>
+<script src="js/anim-mid.js"></script>
+<script src="js/anim-mid2.js"></script>
+<script src="js/anim-mid3.js"></script>
+<script src="js/anim-mid4.js"></script>
+<script src="js/anim-mid5.js"></script>
+<script src="js/anim-mid6.js"></script>
+<script src="js/anim-mid7.js"></script>
+<script src="js/anim-mid8.js"></script>
+<script src="js/anim-mid9.js"></script>
+<script src="js/anim-mid10.js"></script>
+<script src="js/anim-mid11.js"></script>
+<script src="js/anim-mid12.js"></script>
+<script src="js/anim-mid13.js"></script>
+<script src="js/anim-mid14.js"></script>
+<script src="js/anim-high.js"></script>
+<script src="js/anim-high2.js"></script>
+<script src="js/anim-high3.js"></script>
+<script src="js/anim-high4.js"></script>
+<script src="js/anim-high5.js"></script>
+<script src="js/anim-high6.js"></script>
+<script src="js/anim-high7.js"></script>
+<script src="js/anim-high8.js"></script>
+<script src="js/anim-high9.js"></script>
+<script src="js/anim-high10.js"></script>
+<script src="js/anim-high11.js"></script>
+<script src="js/anim-high12.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/app.js"></script>
+<!-- pwa:sw -->
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var http = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!http) return;
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+<!-- /pwa:sw -->
+</body>
+</html>
