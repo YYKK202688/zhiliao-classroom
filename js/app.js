@@ -95,6 +95,60 @@
     };
   })();
 
+  /* ---------------- 预生成配音（微软神经网络语音） ---------------- */
+  var Narrator = (function () {
+    var manifest = window.AUDIO_MANIFEST || {};
+    var audio = new Audio();
+    audio.preload = 'auto';
+    var awaiting = null;
+    var broken = false;
+
+    function has(lid, rel) {
+      if (broken) return false;
+      var m = manifest[lid];
+      if (!m) return false;
+      if (rel === 'quiz') return !!m.quiz;
+      if (rel === 'why') return !!m.why;
+      return true;
+    }
+
+    audio.addEventListener('error', function () {
+      broken = true;
+      if (awaiting) { var f = awaiting; awaiting = null; f(); }
+    });
+
+    function play(lid, rel, rate, onFail) {
+      if (!has(lid, rel)) return false;
+      var src = 'audio/' + lid + '/' + rel + '.mp3';
+      try {
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = src;
+        audio.playbackRate = Math.max(0.5, Math.min(2, rate || 1));
+        awaiting = onFail || null;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          if (awaiting) { var f = awaiting; awaiting = null; f(); }
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function stop() {
+      awaiting = null;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+
+    function setRate(r) {
+      try { audio.playbackRate = Math.max(0.5, Math.min(2, r || 1)); } catch (e) {}
+    }
+
+    return { play: play, stop: stop, setRate: setRate, has: has };
+  })();
+
   function speakStep(idx, force) {
     if (!state.lesson || !state.playing || !Voice.isEnabled()) return;
     var st = state.lesson.steps[idx];
@@ -102,6 +156,9 @@
     var nextT = idx + 1 < state.lesson.steps.length ? state.lesson.steps[idx + 1].t : state.lesson.duration;
     if (!force && nextT - state.t < 1.2) return; // 本步快播完了，等读下一步
     stepIndex = idx;
+    var lid = state.lesson.id;
+    // 优先用预生成配音，没有则回退到系统语音
+    if (Narrator.play(lid, String(idx), state.speed, function () { Voice.speak(st.text, state.speed); })) return;
     Voice.speak(st.text, state.speed);
   }
 
@@ -263,6 +320,7 @@
     state.t = 0;
     state.playing = false;
     Voice.stop();
+    Narrator.stop();
     stepIndex = -1;
     resetParams();
 
@@ -434,6 +492,7 @@
       speakCurrent(false);
     } else {
       Voice.stop();
+      Narrator.stop();
     }
     dirty = true;
   }
@@ -441,6 +500,7 @@
   function onEnd() {
     state.playing = false;
     Voice.stop();
+    Narrator.stop();
     setPlayIcon(false);
     hint.classList.remove('hide');
     hint.textContent = '这一课学完啦 · 点“课后小测”检查一下';
@@ -526,6 +586,7 @@
     var all = $('#speed').querySelectorAll('button');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
     if (state.playing && Voice.isSpeaking()) speakCurrent(true);
+    Narrator.setRate(state.speed);
   });
 
   $('#fsBtn').addEventListener('click', function () {
@@ -575,6 +636,7 @@
     syncVoiceBtn();
     voiceBtn.addEventListener('click', function () {
       Voice.setEnabled(!Voice.isEnabled());
+      if (!Voice.isEnabled()) Narrator.stop();
       syncVoiceBtn();
       toast(Voice.isEnabled() ? '语音解说已开启' : '语音解说已关闭');
       if (Voice.isEnabled() && state.playing) speakCurrent(true);
@@ -584,11 +646,30 @@
   }
 
   /* ---------------- 测验 ---------------- */
+  function speakQuizQuestion() {
+    var l = state.lesson;
+    if (!l) return;
+    if (!Voice.isEnabled()) return;
+    if (Narrator.play(l.id, 'quiz', 1, null)) return;
+    var letters = ['A', 'B', 'C', 'D'];
+    var q = l.quiz.q || '';
+    var parts = l.quiz.opts.map(function (opt, i) {
+      return '选项 ' + letters[i] + '，' + String(opt).replace(/<[^>]*>/g, '');
+    });
+    Voice.speak('小测题目。' + q.replace(/<[^>]*>/g, '') + '。' + parts.join('。') + '。', state.speed);
+  }
+
+  function speakQuizResult(right, why) {
+    var l = state.lesson;
+    if (!Voice.isEnabled()) return;
+    if (l && Narrator.play(l.id, 'why', 1, null)) return;
+    Voice.speak((right ? '答对啦！' : '再想想。') + String(why || '').replace(/<[^>]*>/g, ''), state.speed);
+  }
+
   function openQuiz() {
     var l = state.lesson;
     if (!l) return;
     state.playing = false;
-    Voice.stop();
     setPlayIcon(false);
 
     $('#quizQ').textContent = l.quiz.q;
@@ -610,25 +691,31 @@
           for (var q = 0; q < box.children.length; q++) box.children[q].dataset.locked = '1';
           fb.className = 'feedback';
           fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why;
+          speakQuizResult(true, l.quiz.why);
           markDone(l);
         } else {
           b.classList.add('wrong');
           fb.className = 'feedback bad';
           fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '');
+          speakQuizResult(false, l.quiz.why);
         }
       });
       box.appendChild(b);
     });
 
     $('#modal').hidden = false;
+    speakQuizQuestion();
   }
 
   function closeQuiz() {
     $('#modal').hidden = true;
+    Voice.stop();
+    Narrator.stop();
   }
 
   $('#quizBtn').addEventListener('click', openQuiz);
   $('#closeModal').addEventListener('click', closeQuiz);
+  $('#quizReadBtn').addEventListener('click', speakQuizQuestion);
   $('#modal').addEventListener('click', function (e) {
     if (e.target === $('#modal')) closeQuiz();
   });

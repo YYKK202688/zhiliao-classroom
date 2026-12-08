@@ -799,8 +799,23 @@ canvas#board {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 8px;
 }
+
+.quiz-read {
+  margin-left: auto;
+  border: 1px solid #F0D8C2;
+  background: #FFF8EF;
+  color: #C26740;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quiz-read:hover { background: var(--accent-soft); border-color: #E9B99D; }
 
 .quiz-tag {
   font-size: 11px;
