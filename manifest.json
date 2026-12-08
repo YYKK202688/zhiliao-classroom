@@ -1,0 +1,1002 @@
+{
+ "abcPhonics": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "acCurrent": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "acidBaseSalt": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "activity": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "addSubVert": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "agreement": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "anglesDeg": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "areaPoly": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "areaRect": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "argument": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "atom": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "balance": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "balanceEq": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "beVerb": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "bohr": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "cell": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "chartBar": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "chemBond": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "chemPlan": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "chickenRabbit": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "chord": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "circ": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "circMotion": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "circuit": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "circuitBasic": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "circulation": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "classicReading": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "classical": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "classicalHigh": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "classicalWords": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "clock": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "colorNum": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "comparative": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "complexNum": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "congruent": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "conic": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "coordPlane": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "countNum": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "crossFactor": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "decimal": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "density": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "derivative": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "digestion": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "divAvg": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "divRemainder": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "dna": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "ecoEnergy": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "efield": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "elecPower": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "electrolysis": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "emphasis": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "eqCalc": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "essayStructure": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "evolution": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "explainMethod": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "fireOut": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "foodChain": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "forceMotion": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "forceSteps": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "frac": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "fracCompare": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "freeAssort": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "friction": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "futureTense": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "galvanic": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "gasPrepare": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "geneExpress": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "geometric": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "gravity": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "heatEngine": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "heredity": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "idiom": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "immunity": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "imperative": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "inducedForm": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "induction": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "inequality": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "inverse": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "inversion": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "labOps": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "lens": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "lever": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "lightShadow": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "linear": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "magice": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "magnet": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "magnetism": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "makeTen": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "measureWord": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "mechEnergy": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "meetProblem": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "mendel": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "mfield": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "mixedOps": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "modals": {
+  "quiz": true,
+  "steps": 7,
+  "why": true
+ },
+ "modernReading": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "mole": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "momentum": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "moveSign": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "mulVertical": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "mult": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "multTable": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "narrative": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "nervous": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "neuroHormoral": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "nonfinite": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "nounClause": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "objectClause": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "objectClauseMid": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "ohm": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "optics": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "organic": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "parabolaShift": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "passive": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pastCont": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pastPerfect": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "pastSimple": {
+  "quiz": true,
+  "steps": 7,
+  "why": true
+ },
+ "percent": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "perfect": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "perimeter": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "periodicLaw": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "periodicTable": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "permComb": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "ph": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "photo": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pictureWriting": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "pinyin": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "plant": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "plantGrow": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "plural": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "poem": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "poemAppreciate": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "poemFeeling": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "poemRecite": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "polyOps": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "presCont": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pressure": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "probStat": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "probability": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "proj": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pronouns": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "punct": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "pyth": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "quadEq": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "quadFunc": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "questions": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "radical": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "radicals": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "reaction": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "redox": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "reflect": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "refract": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "relative": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "relativeMid": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "resp": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "respSystem": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "rhetoric": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "rhetoric2": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "rockSoil": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "rulerCompass": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "safetyElec": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "saltHydro": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "sentenceFix": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "sentenceFixMid": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "sequence": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "seriesParallel": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "similar": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "simplePresent": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "sine": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "solidGeo": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "solubility": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "solutionPrep": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "sound": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "soundWave": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "statsProb": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "strokeOrder": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "subjunctive": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "sumSeries": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "surfaceArea": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "synonym": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "sysEq": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "tangent": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "tensSub": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "tenseReview": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "therebe": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "thermo": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "tianjingsha": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "timeUnit": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "tone": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "trigTransform": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "twoForce": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "valence": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ },
+ "vectors": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "volume": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "water": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "weatherSeason": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "workEk": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "workPower": {
+  "quiz": true,
+  "steps": 4,
+  "why": true
+ },
+ "workProblem": {
+  "quiz": true,
+  "steps": 5,
+  "why": true
+ },
+ "zhi": {
+  "quiz": true,
+  "steps": 6,
+  "why": true
+ }
+}
