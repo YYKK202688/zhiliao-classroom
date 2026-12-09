@@ -1,5 +1,5 @@
 /* 知了课堂 · 离线缓存 Service Worker */
-var CACHE = 'zhiliao-v52';
+var CACHE = 'zhiliao-v53';
 var ASSETS = [
   './',
   './index.html',
