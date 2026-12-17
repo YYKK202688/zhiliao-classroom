@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#E8734A" />
+<title>安装到主屏幕 · 知了课堂</title>
+<style>
+:root {
+  --bg: #FFF7EE;
+  --card: #FFFDF9;
+  --ink: #2B2622;
+  --ink2: #6B6157;
+  --muted: #9A8F82;
+  --line: #EFE3D4;
+  --accent: #E8734A;
+  --teal: #2F8F7A;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: radial-gradient(700px 420px at 50% 0%, #FFEEDC 0%, var(--bg) 65%);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  min-height: 100vh;
+}
+.wrap { max-width: 520px; margin: 0 auto; padding: 26px 18px 44px; }
+.head { text-align: center; margin-bottom: 20px; }
+.head .ico { font-size: 42px; }
+.head h1 { font-size: 19px; margin: 8px 0 6px; font-weight: 800; }
+.head p { font-size: 13px; color: var(--ink2); margin: 0; line-height: 1.7; }
+
+.device-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+.device-card b { color: var(--accent); }
+.device-card.warn { border-color: #F2CDBC; background: #FFF1EC; }
+
+.steps { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex;
+  gap: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  align-items: flex-start;
+}
+.step .n {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #F28C5E, #DC6238);
+  color: #fff;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.step .t { flex: 1; }
+.step .t b { display: block; font-size: 14px; margin-bottom: 3px; }
+.step .t p { margin: 0; font-size: 12.5px; color: var(--ink2); line-height: 1.7; }
+.step .t p .share-ico { font-weight: 700; color: var(--accent); }
+
+.benefits {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #EDF7F3, #E7F1F8);
+  border: 1px solid #CFE3DA;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.benefits h3 { font-size: 13.5px; margin: 0 0 8px; color: #2F6B58; }
+.benefits ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink2); line-height: 1.9; }
+
+.faq { margin-top: 16px; }
+.faq details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+.faq summary { font-weight: 700; cursor: pointer; }
+.faq p { color: var(--ink2); line-height: 1.8; margin: 8px 0 0; }
+
+.foot { text-align: center; margin-top: 22px; }
+.foot a {
+  display: inline-block;
+  background: linear-gradient(140deg, #F28C5E, #DC6238);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 11px 30px;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(216, 92, 52, .28);
+}
+.backline { text-align: center; margin-top: 14px; }
+.backline a { color: var(--muted); font-size: 12px; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="ico">📲</div>
+    <h1>把知了课堂装到 iPad / iPhone</h1>
+    <p>像装 App 一样放到桌面，打开就是全屏应用，<br>断网也能继续看动画、听讲解。</p>
+  </div>
+
+  <div class="device-card" id="devCard">正在识别你的设备…</div>
+
+  <div class="steps" id="stepBox">
+    <div class="step">
+      <div class="n">1</div>
+      <div class="t">
+        <b>用 Safari 打开本页</b>
+        <p>iPhone / iPad 上必须使用 <b>Safari 浏览器</b>（其他浏览器不支持添加到主屏幕）。<br>如果现在用的是微信/QQ 内打开，请点右上角 <b>···</b> → 选择「在 Safari 中打开」。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <div class="t">
+        <b>点底部的「分享」按钮</b>
+        <p>就是屏幕底部中间那个 <span class="share-ico">⬆︎</span> 方框加向上箭头的图标。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div class="t">
+        <b>找到「添加到主屏幕」</b>
+        <p>在弹出的分享菜单里往下拉，找到 <b>「添加到主屏幕」</b>（Add to Home Screen），点它。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div class="t">
+        <b>确认「添加」</b>
+        <p>可以自定义名称（默认「知了课堂」），点右上角 <b>「添加」</b>。桌面上就会出现知了课堂的图标。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="benefits">
+    <h3>装到主屏幕之后</h3>
+    <ul>
+      <li>桌面有专属图标，点开就是<b>全屏应用</b>，没有浏览器地址栏；</li>
+      <li>首次联网打开后，<b>断网也能看 200 节动画</b>（离线缓存自动生效）；</li>
+      <li>学习进度保存在这台设备上，不会丢失。</li>
+    </ul>
+  </div>
+
+  <div class="faq">
+    <details>
+      <summary>点了「添加到主屏幕」没找到？</summary>
+      <p>请确认用的是 Safari。在 Chrome / Edge / 夸克 / 百度等浏览器里，这个功能要么没有、要么打开后不是全屏。微信里打开的话，务必先「在 Safari 中打开」。</p>
+    </details>
+    <details>
+      <summary>桌面上图标是灰的或打开是空白？</summary>
+      <p>第一次请联网打开一次，让离线缓存下载完成（页面完全显示后再关网）。之后即可离线使用。</p>
+    </details>
+    <details>
+      <summary>电脑上打开这个页面？</summary>
+      <p>电脑浏览器直接使用知了课堂即可，无需安装；收藏夹收藏网址就能快速打开。</p>
+    </details>
+    <details>
+      <summary>安卓平板 / 手机呢？</summary>
+      <p>安卓用 Chrome / Edge 打开 → 菜单 →「安装应用」，效果一样；或者直接安装我们提供的安卓 APK 安装包（离线全包）。</p>
+    </details>
+  </div>
+
+  <div class="foot"><a href="index.html">好的，返回开始学习</a></div>
+  <div class="backline"><a href="index.html">暂不安装，先用网页版 →</a></div>
+</div>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1); /* iPadOS 13+ 伪装成 Mac */
+  var isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS|QQ|MicroMessenger/i.test(ua);
+  var standalone = window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+
+  var card = document.getElementById('devCard');
+  if (standalone) {
+    card.innerHTML = '✅ 你已经是从主屏幕打开的 <b>知了课堂</b>，无需重复安装。这个页面主要给还没安装的家人朋友看。';
+  } else if (isIOS) {
+    if (isSafari) {
+      card.innerHTML = '✅ 已识别：<b>iOS 设备 · Safari</b>，一切就绪！按下面 4 步操作即可。';
+    } else {
+      card.innerHTML = '⚠️ 检测到你当前用的<b>不是 Safari</b>。<b>请先复制网址，在 Safari 中打开本页</b>，再按下面步骤操作。';
+      card.className = 'device-card warn';
+    }
+  } else {
+    card.innerHTML = '当前设备不是 iPhone / iPad。<b>安卓用户</b>：Chrome / Edge → 菜单 →「安装应用」即可；电脑直接收藏网址使用。';
+  }
+
+  /* 已安装用户隐藏步骤，减少干扰 */
+  if (standalone) {
+    document.getElementById('stepBox').style.opacity = '.55';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>练习卷打印 · 知了课堂</title>
+<link rel="stylesheet" href="print.css" />
+</head>
+<body>
+<div class="toolbar no-print">
+  <a class="tb" id="tbBack" href="parent.html">← 返回</a>
+  <span class="tb-title" id="tbTitle">错题强化练习卷</span>
+  <button class="tb" id="tbShuffle" type="button">🔄 换组顺序</button>
+  <button class="tb" id="tbAnswer" type="button">👁 答案页：显示</button>
+  <button class="tb primary" id="tbPrint" type="button">🖨 打印 / 另存 PDF</button>
+</div>
+<div id="paper" class="paper">
+  <div class="sheet" id="sheetQuiz"></div>
+  <div class="sheet answers" id="sheetAns"></div>
+</div>
+<div class="empty" id="emptyTip" hidden></div>
+<script src="js/lessons.js"></script>
+<script src="js/teaching-data.js"></script>
+<script src="js/print.js"></script>
+</body>
+</html>

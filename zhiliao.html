@@ -357,7 +357,64 @@ button, input { font-family: inherit; }
   font-size: 13px;
 }
 
-.ph-right { display: flex; gap: 9px; align-items: center; padding-bottom: 3px; }
+.ph-right { display: flex; gap: 9px; align-items: center; padding-bottom: 3px; flex-wrap: wrap; }
+
+.btn.game {
+  background: linear-gradient(140deg, #F0A93C, #E08A20);
+  box-shadow: 0 7px 16px rgba(224, 138, 32, .28);
+}
+
+/* 闯关模式入口卡 */
+.game-entry {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #FFF1D9, #FFE6C4 60%, #FFEFE2);
+  border: 1px solid #F2D8AE;
+  cursor: pointer;
+  transition: .18s;
+  box-shadow: 0 6px 16px rgba(220, 155, 60, .13);
+}
+.game-entry:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(220, 155, 60, .2);
+}
+.game-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.game-entry .ge-ico {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .85);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.game-entry .ge-txt { flex: 1; min-width: 0; }
+.game-entry .ge-txt b {
+  display: block;
+  font-size: 13px;
+  color: #8A5A16;
+  letter-spacing: .01em;
+}
+.game-entry .ge-txt span {
+  display: block;
+  font-size: 10.5px;
+  color: #A58244;
+  margin-top: 2px;
+}
+.game-entry .ge-go {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #F0A93C, #E08A20);
+  border-radius: 999px;
+  padding: 5px 12px;
+  box-shadow: 0 4px 10px rgba(224, 138, 32, .3);
+}
 
 .btn {
   border: 0;
@@ -779,8 +836,11 @@ canvas#board {
   position: fixed;
   inset: 0;
   z-index: 30;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 20px;
   background: rgba(40, 28, 18, .42);
   backdrop-filter: blur(6px);
@@ -790,6 +850,7 @@ canvas#board {
 .modal-card {
   width: 100%;
   max-width: 520px;
+  margin: auto;
   background: #FFFDF9;
   border-radius: 24px;
   padding: 22px 24px 24px;
@@ -806,8 +867,23 @@ canvas#board {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 8px;
 }
+
+.quiz-read {
+  margin-left: auto;
+  border: 1px solid #F0D8C2;
+  background: #FFF8EF;
+  color: #C26740;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quiz-read:hover { background: var(--accent-soft); border-color: #E9B99D; }
 
 .quiz-tag {
   font-size: 11px;
@@ -965,10 +1041,326 @@ canvas#board {
   .narration p { font-size: 12.5px; }
   .params { gap: 14px; padding: 10px 13px; }
   .hint { font-size: 11px; padding: 7px 13px; max-width: 88%; white-space: normal; text-align: center; }
+  .modal { padding: 12px; }
+  .modal-card { padding: 16px 18px 18px; border-radius: 18px; }
+  .modal-card h3 { font-size: 15px; margin: 4px 0 12px; }
+  .opts { gap: 7px; }
+  .opts button { padding: 10px 12px; font-size: 13px; }
 }
+
+/* 横屏手机 / 矮视口：小测弹窗压缩到一屏内 */
+@media (max-height: 560px) {
+  .modal { padding: 8px; }
+  .modal-card {
+    max-width: 700px;
+    padding: 12px 16px 14px;
+    border-radius: 16px;
+  }
+  .modal-top { margin-bottom: 4px; }
+  .modal-card h3 { font-size: 13.5px; line-height: 1.45; margin: 2px 0 9px; }
+  .opts { gap: 4px; }
+  .opts button { padding: 7px 10px; font-size: 12px; }
+  .opts button .k { width: 19px; height: 19px; font-size: 11px; }
+  .feedback { margin-top: 9px; padding: 8px 11px; font-size: 11.5px; line-height: 1.5; }
+  .quiz-read { padding: 3px 9px; font-size: 11px; }
+}
+/* 错题本联动提示 */
+.feedback .fb-wb {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #B0562E;
+}
+
+/* ---------------- 学期计划 ---------------- */
+
+.plan-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  border: 1px solid #DCD2F0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #F4EFFC, #EBF0FC);
+  color: #4A4568;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .18s;
+}
+
+.plan-btn:hover { border-color: #B9A8E8; transform: translateY(-1px); }
+
+.plan-btn .pb-sub { font-size: 11px; font-weight: 500; color: #8A82B8; }
+
+.ver-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  padding: 0 2px;
+}
+
+.ver-row select {
+  border: 1px solid #E8DCCB;
+  background: #FFFDF9;
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--ink);
+  flex: 1;
+}
+
+.plan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(35, 26, 40, .45);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.plan-panel {
+  width: min(880px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #FFFDF9;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(40, 20, 60, .3);
+  overflow: hidden;
+  animation: pop .28s cubic-bezier(.2, .9, .3, 1.15);
+}
+
+.plan-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #FFF9F2;
+}
+
+.plan-top > b { font-size: 15px; color: #4A4568; white-space: nowrap; }
+
+.plan-filters { display: flex; gap: 7px; flex: 1; flex-wrap: wrap; }
+
+.plan-filters select {
+  border: 1px solid #E8DCCB;
+  background: #fff;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.plan-body { overflow-y: auto; padding: 14px 18px 22px; -webkit-overflow-scrolling: touch; }
+
+.plan-focus {
+  font-size: 12.5px;
+  color: #6B6157;
+  background: #FFF6EA;
+  border: 1px dashed #EFD9C3;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.pl-subject { margin: 16px 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.pl-subject:first-of-type { margin-top: 2px; }
+
+.pl-unit {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 9px;
+  background: #FFFEFB;
+}
+
+.pl-unit .u-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pl-unit .u-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
+.pl-unit .u-week {
+  font-size: 11px;
+  color: #8A7458;
+  background: #F7EFE2;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.pl-unit .u-pts { font-size: 12px; color: var(--ink-2); margin-top: 5px; line-height: 1.65; }
+
+.pl-unit .u-lv { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+
+.pl-chips .cl { font-size: 11px; color: var(--muted); }
+
+.pl-chip {
+  border: 1px solid #E9C6AE;
+  background: var(--accent-soft);
+  color: #B0562E;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.pl-chip:hover { background: #FBD9C2; transform: translateY(-1px); }
+
+@media (max-width: 620px) {
+  .plan-overlay { padding: 10px; }
+  .plan-panel { max-height: 94vh; border-radius: 18px; }
+  .plan-top { flex-wrap: wrap; }
+}
+
+/* 学期计划：本周高亮 */
+.pl-summary {
+  border: 1px solid #F3CDB6;
+  background: linear-gradient(135deg, #FFF3EA, #FFEFE0);
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #8A4E2C;
+  line-height: 1.7;
+}
+
+.pl-summary b { color: #B0562E; }
+.pl-summary .sm-tag {
+  display: inline-block;
+  background: #E8734A;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.pl-unit.now {
+  border-color: #E9A87F;
+  background: #FFF8F3;
+  box-shadow: 0 4px 14px rgba(216, 92, 52, .1);
+}
+
+.pl-now-badge {
+  display: inline-block;
+  background: #E8734A;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.plan-filters select#planWeek { max-width: 108px; }
+
+
+/* 深圳考情小卡 */
+.exam-card {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #4A5468;
+  background: #EEF3FC;
+  border: 1px solid #C9D8F2;
+  border-radius: 12px;
+  padding: 8px 11px;
+}
+
+.exam-card b { color: #2C4A78; }
+
+
+/* 广州考情卡配色 */
+.exam-card.gz {
+  background: #F4F0FC;
+  border-color: #D6CAF0;
+  color: #4A4568;
+}
+
+.exam-card.gz b { color: #5B4A96; }
+
+/* 广东四城考情卡 · 统一格式 */
+.exam-card.fs { background: linear-gradient(135deg, #EFF4FB, #E6EEFA); border-color: #C9D9F0; }
+.exam-card.dg { background: linear-gradient(135deg, #F0F5F0, #E5F0E6); border-color: #CBE2CC; }
+.exam-card.pending { border-style: dashed; }
+.exam-card .ex-note { color: #8A9AB0; font-size: 11px; }
+.exam-card .ex-pending { color: #B0562E; font-weight: 600; }
+
+
+/* 学习报告入口 */
+.report-btn {
+  background: linear-gradient(135deg, #EEF7F2, #E7F1F8);
+  border-color: #CFE3DA;
+  color: #2F6B58;
+  text-decoration: none;
+}
+.report-btn:hover { border-color: #9ECFBB; }
+
+
+/* 家长看板入口 */
+.parent-btn {
+  background: linear-gradient(135deg, #F2F0FC, #E9E6F8);
+  border-color: #D8D2EE;
+  color: #5A5090;
+  text-decoration: none;
+}
+
+.parent-btn:hover { border-color: #B9AFE0; }
+
+.wk-go-green { background: #2F8F7A; }
+
+.wk-book { text-decoration: none; color: inherit; margin-top: 8px; background: linear-gradient(135deg, #F4F1FB, #EFEBF9); border-color: #D6CCEE; }
+.wk-book:hover { border-color: #8A6FD1; }
+.wk-go-purple { background: #8A6FD1; }
+
+/* iOS 安装提示条 */
+.ios-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #EDF3FB, #E9F0FA);
+  border: 1px solid #C9D9F0;
+  color: #33517A;
+  font-size: 12px;
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.ios-hint span { flex: 1; }
+
+.ios-hint b {
+  cursor: pointer;
+  color: #7B8FAF;
+  padding: 0 3px;
+  font-weight: 400;
+}
+
+.ios-hint b:hover { color: var(--accent); }
+
 </style>
 </head>
-<body>
+<body data-single="1">
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -979,12 +1371,35 @@ canvas#board {
       </div>
     </div>
 
-    <div class="filter">
+<div class="filter">
       <div class="stage-tabs" id="stageTabs" role="tablist"></div>
       <div class="subject-tabs" id="subjectTabs"></div>
     </div>
 
     <div class="lesson-list" id="lessonList"></div>
+
+    <div class="game-entry" id="gameEntry" role="button" tabindex="0">
+      <div class="ge-ico">🎮</div>
+      <div class="ge-txt">
+        <b>闯关模式</b>
+        <span>边玩边学 · 连击爆星</span>
+      </div>
+      <div class="ge-go">开始</div>
+    </div>
+
+    <button class="plan-btn" id="planBtn" type="button">📅 学期计划<span class="pb-sub">按年级·学期学</span></button>
+
+    <label class="ver-row">教材版本
+      <select id="verSel">
+        <option value="common">通用 · 人教序</option>
+        <option value="sz">深圳 · 北师大序 · 630 分</option>
+        <option value="gz">广州 · 人教序 · 2027 新分值</option>
+        <option value="fs">佛山 · 北师大序 · 省命题</option>
+        <option value="dg">东莞 · 人教序 · 省命题</option>
+      </select>
+    </label>
+
+    <div class="exam-card" id="examCard" hidden></div>
 
     <div class="tip-card">
       <b>三步学习法</b>
@@ -1022,6 +1437,7 @@ canvas#board {
           <p id="lessonSub">把整体平均分，才有几分之一</p>
         </div>
         <div class="ph-right">
+          <button class="btn game" id="gameBtn">🎮 闯关</button>
           <button class="btn ghost" id="quizBtn">课后小测</button>
           <button class="btn" id="replayBtn">重播</button>
         </div>
@@ -1073,10 +1489,27 @@ canvas#board {
   </main>
 </div>
 
+<div class="plan-overlay" id="planOverlay" hidden>
+  <div class="plan-panel" role="dialog" aria-modal="true" aria-label="学期计划">
+    <div class="plan-top">
+      <b>📅 学期计划</b>
+      <div class="plan-filters">
+        <select id="planStage"></select>
+        <select id="planGrade"></select>
+        <select id="planSem"></select>
+        <select id="planWeek" title="周次"></select>
+      </div>
+      <button class="close" id="planClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="plan-body" id="planBody"></div>
+  </div>
+</div>
+
 <div class="modal" id="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizQ">
     <div class="modal-top">
       <span class="quiz-tag">课后小测</span>
+      <button class="quiz-read" id="quizReadBtn" title="再读一遍题目">🔊 读题</button>
       <button class="close" id="closeModal" aria-label="关闭">✕</button>
     </div>
     <h3 id="quizQ"></h3>
@@ -23999,6 +24432,60 @@ canvas#board {
 })();
 </script>
 <script>
+/* 广东四城中考考情卡 · 统一格式数据
+   字段：city 城市 / verified 分值是否已核实 / lines 卡片正文行（HTML）
+   深圳 630、广州 810、佛山 740、东莞 800 —— 全部来自官方文件（2026 年招生考试工作意见），已核实。 */
+window.EXAM_DATA = {
+  sz: {
+    city: '深圳',
+    verified: true,
+    lines: [
+      '<b>🎓 深圳中考 630 分</b>｜数学 100·90min｜理化合卷 140（实验 20）',
+      '道法 50 开卷 · 体育 50（过程性 14）· 文化课 6/26—28',
+      '<span class="ex-note">自主命题 · 2026 起理化实验 12→20 分、总分 610→630</span>'
+    ]
+  },
+  gz: {
+    city: '广州',
+    verified: true,
+    lines: [
+      '<b>🎓 广州中考 810 分 · 2027 届起</b>｜数学 150·120min｜语英各 140',
+      '物理 100（实验 10）· 化学 70（实验 10）· 道法 70 开卷 · 文化课 6/30—7/2',
+      '<span class="ex-note">自主命题 · 2026 按旧办法；2027 起数学 120→150、化学 100→70</span>'
+    ]
+  },
+  fs: {
+    city: '佛山',
+    verified: true,
+    lines: [
+      '<b>🎓 佛山中考 740 分（2027 起 700）</b>｜语数英各 120｜物化各 100',
+      '道法历史卷面 100 按 60% 计 · 体育 60 · 地理生物不计分 · 理化生实验以等级呈现',
+      '<span class="ex-note">省统一命题 · 文化课 6/30—7/2 · 2027 起道法历史化学体育均按卷面 60% 折算，总分 740→700</span>'
+    ]
+  },
+  dg: {
+    city: '东莞',
+    verified: true,
+    lines: [
+      '<b>🎓 东莞中考 800 分（权重折算）</b>｜语数英各 120｜物理化学各 72',
+      '道法 70（×0.7）· 历史 50（×0.5）· 体育 60 · 理化生实验 21 · 地理 50 · 生物 45',
+      '<span class="ex-note">省统一命题 · 文化课 6/30—7/2 · 2027 起地理生物学不再作为录取计分科目</span>'
+    ]
+  }
+};
+
+</script>
+<script>
+/* 由 gen_audio.py 生成：哪些课有预生成配音 */
+window.AUDIO_MANIFEST = {"abcPhonics": {"quiz": true, "steps": 4, "why": true}, "acCurrent": {"quiz": true, "steps": 6, "why": true}, "acidBaseSalt": {"quiz": true, "steps": 4, "why": true}, "activity": {"quiz": true, "steps": 6, "why": true}, "addSubVert": {"quiz": true, "steps": 5, "why": true}, "agreement": {"quiz": true, "steps": 6, "why": true}, "anglesDeg": {"quiz": true, "steps": 5, "why": true}, "areaPoly": {"quiz": true, "steps": 5, "why": true}, "areaRect": {"quiz": true, "steps": 5, "why": true}, "argument": {"quiz": true, "steps": 5, "why": true}, "atom": {"quiz": true, "steps": 5, "why": true}, "balance": {"quiz": true, "steps": 5, "why": true}, "balanceEq": {"quiz": true, "steps": 6, "why": true}, "beVerb": {"quiz": true, "steps": 5, "why": true}, "bohr": {"quiz": true, "steps": 6, "why": true}, "cell": {"quiz": true, "steps": 5, "why": true}, "chartBar": {"quiz": true, "steps": 5, "why": true}, "chemBond": {"quiz": true, "steps": 5, "why": true}, "chemPlan": {"quiz": true, "steps": 5, "why": true}, "chickenRabbit": {"quiz": true, "steps": 6, "why": true}, "chord": {"quiz": true, "steps": 5, "why": true}, "circ": {"quiz": true, "steps": 5, "why": true}, "circMotion": {"quiz": true, "steps": 6, "why": true}, "circuit": {"quiz": true, "steps": 5, "why": true}, "circuitBasic": {"quiz": true, "steps": 5, "why": true}, "circulation": {"quiz": true, "steps": 5, "why": true}, "classicReading": {"quiz": true, "steps": 5, "why": true}, "classical": {"quiz": true, "steps": 5, "why": true}, "classicalHigh": {"quiz": true, "steps": 5, "why": true}, "classicalWords": {"quiz": true, "steps": 5, "why": true}, "clock": {"quiz": true, "steps": 5, "why": true}, "colorNum": {"quiz": true, "steps": 4, "why": true}, "comparative": {"quiz": true, "steps": 5, "why": true}, "complexNum": {"quiz": true, "steps": 6, "why": true}, "congruent": {"quiz": true, "steps": 5, "why": true}, "conic": {"quiz": true, "steps": 4, "why": true}, "coordPlane": {"quiz": true, "steps": 5, "why": true}, "countNum": {"quiz": true, "steps": 4, "why": true}, "crossFactor": {"quiz": true, "steps": 6, "why": true}, "decimal": {"quiz": true, "steps": 5, "why": true}, "density": {"quiz": true, "steps": 5, "why": true}, "derivative": {"quiz": true, "steps": 5, "why": true}, "digestion": {"quiz": true, "steps": 5, "why": true}, "divAvg": {"quiz": true, "steps": 5, "why": true}, "divRemainder": {"quiz": true, "steps": 5, "why": true}, "dna": {"quiz": true, "steps": 5, "why": true}, "ecoEnergy": {"quiz": true, "steps": 5, "why": true}, "efield": {"quiz": true, "steps": 6, "why": true}, "elecPower": {"quiz": true, "steps": 4, "why": true}, "electrolysis": {"quiz": true, "steps": 5, "why": true}, "emphasis": {"quiz": true, "steps": 5, "why": true}, "eqCalc": {"quiz": true, "steps": 5, "why": true}, "essayStructure": {"quiz": true, "steps": 5, "why": true}, "evolution": {"quiz": true, "steps": 5, "why": true}, "explainMethod": {"quiz": true, "steps": 5, "why": true}, "fireOut": {"quiz": true, "steps": 5, "why": true}, "foodChain": {"quiz": true, "steps": 5, "why": true}, "forceMotion": {"quiz": true, "steps": 4, "why": true}, "forceSteps": {"quiz": true, "steps": 6, "why": true}, "frac": {"quiz": true, "steps": 5, "why": true}, "fracCompare": {"quiz": true, "steps": 6, "why": true}, "freeAssort": {"quiz": true, "steps": 5, "why": true}, "friction": {"quiz": true, "steps": 4, "why": true}, "futureTense": {"quiz": true, "steps": 4, "why": true}, "galvanic": {"quiz": true, "steps": 5, "why": true}, "gasPrepare": {"quiz": true, "steps": 4, "why": true}, "geneExpress": {"quiz": true, "steps": 5, "why": true}, "geometric": {"quiz": true, "steps": 5, "why": true}, "gravity": {"quiz": true, "steps": 5, "why": true}, "heatEngine": {"quiz": true, "steps": 5, "why": true}, "heredity": {"quiz": true, "steps": 5, "why": true}, "idiom": {"quiz": true, "steps": 6, "why": true}, "immunity": {"quiz": true, "steps": 6, "why": true}, "imperative": {"quiz": true, "steps": 5, "why": true}, "inducedForm": {"quiz": true, "steps": 5, "why": true}, "induction": {"quiz": true, "steps": 5, "why": true}, "inequality": {"quiz": true, "steps": 5, "why": true}, "inverse": {"quiz": true, "steps": 5, "why": true}, "inversion": {"quiz": true, "steps": 5, "why": true}, "labOps": {"quiz": true, "steps": 5, "why": true}, "lens": {"quiz": true, "steps": 6, "why": true}, "lever": {"quiz": true, "steps": 6, "why": true}, "lightShadow": {"quiz": true, "steps": 5, "why": true}, "linear": {"quiz": true, "steps": 5, "why": true}, "magice": {"quiz": true, "steps": 6, "why": true}, "magnet": {"quiz": true, "steps": 5, "why": true}, "magnetism": {"quiz": true, "steps": 5, "why": true}, "makeTen": {"quiz": true, "steps": 5, "why": true}, "measureWord": {"quiz": true, "steps": 5, "why": true}, "mechEnergy": {"quiz": true, "steps": 4, "why": true}, "meetProblem": {"quiz": true, "steps": 5, "why": true}, "mendel": {"quiz": true, "steps": 5, "why": true}, "mfield": {"quiz": true, "steps": 6, "why": true}, "mixedOps": {"quiz": true, "steps": 5, "why": true}, "modals": {"quiz": true, "steps": 7, "why": true}, "modernReading": {"quiz": true, "steps": 5, "why": true}, "mole": {"quiz": true, "steps": 5, "why": true}, "momentum": {"quiz": true, "steps": 5, "why": true}, "moveSign": {"quiz": true, "steps": 6, "why": true}, "mulVertical": {"quiz": true, "steps": 5, "why": true}, "mult": {"quiz": true, "steps": 5, "why": true}, "multTable": {"quiz": true, "steps": 5, "why": true}, "narrative": {"quiz": true, "steps": 5, "why": true}, "nervous": {"quiz": true, "steps": 5, "why": true}, "neuroHormoral": {"quiz": true, "steps": 5, "why": true}, "nonfinite": {"quiz": true, "steps": 5, "why": true}, "nounClause": {"quiz": true, "steps": 5, "why": true}, "objectClause": {"quiz": true, "steps": 5, "why": true}, "objectClauseMid": {"quiz": true, "steps": 6, "why": true}, "ohm": {"quiz": true, "steps": 6, "why": true}, "optics": {"quiz": true, "steps": 6, "why": true}, "organic": {"quiz": true, "steps": 6, "why": true}, "parabolaShift": {"quiz": true, "steps": 6, "why": true}, "passive": {"quiz": true, "steps": 5, "why": true}, "pastCont": {"quiz": true, "steps": 5, "why": true}, "pastPerfect": {"quiz": true, "steps": 6, "why": true}, "pastSimple": {"quiz": true, "steps": 7, "why": true}, "percent": {"quiz": true, "steps": 5, "why": true}, "perfect": {"quiz": true, "steps": 6, "why": true}, "perimeter": {"quiz": true, "steps": 5, "why": true}, "periodicLaw": {"quiz": true, "steps": 6, "why": true}, "periodicTable": {"quiz": true, "steps": 5, "why": true}, "permComb": {"quiz": true, "steps": 6, "why": true}, "ph": {"quiz": true, "steps": 6, "why": true}, "photo": {"quiz": true, "steps": 5, "why": true}, "pictureWriting": {"quiz": true, "steps": 4, "why": true}, "pinyin": {"quiz": true, "steps": 6, "why": true}, "plant": {"quiz": true, "steps": 6, "why": true}, "plantGrow": {"quiz": true, "steps": 5, "why": true}, "plural": {"quiz": true, "steps": 5, "why": true}, "poem": {"quiz": true, "steps": 6, "why": true}, "poemAppreciate": {"quiz": true, "steps": 5, "why": true}, "poemFeeling": {"quiz": true, "steps": 6, "why": true}, "poemRecite": {"quiz": true, "steps": 5, "why": true}, "polyOps": {"quiz": true, "steps": 6, "why": true}, "presCont": {"quiz": true, "steps": 5, "why": true}, "pressure": {"quiz": true, "steps": 5, "why": true}, "probStat": {"quiz": true, "steps": 6, "why": true}, "probability": {"quiz": true, "steps": 5, "why": true}, "proj": {"quiz": true, "steps": 5, "why": true}, "pronouns": {"quiz": true, "steps": 4, "why": true}, "punct": {"quiz": true, "steps": 5, "why": true}, "pyth": {"quiz": true, "steps": 6, "why": true}, "quadEq": {"quiz": true, "steps": 5, "why": true}, "quadFunc": {"quiz": true, "steps": 5, "why": true}, "questions": {"quiz": true, "steps": 5, "why": true}, "radical": {"quiz": true, "steps": 5, "why": true}, "radicals": {"quiz": true, "steps": 5, "why": true}, "reaction": {"quiz": true, "steps": 6, "why": true}, "redox": {"quiz": true, "steps": 6, "why": true}, "reflect": {"quiz": true, "steps": 5, "why": true}, "refract": {"quiz": true, "steps": 5, "why": true}, "relative": {"quiz": true, "steps": 6, "why": true}, "relativeMid": {"quiz": true, "steps": 6, "why": true}, "resp": {"quiz": true, "steps": 5, "why": true}, "respSystem": {"quiz": true, "steps": 5, "why": true}, "rhetoric": {"quiz": true, "steps": 6, "why": true}, "rhetoric2": {"quiz": true, "steps": 5, "why": true}, "rockSoil": {"quiz": true, "steps": 4, "why": true}, "rulerCompass": {"quiz": true, "steps": 6, "why": true}, "safetyElec": {"quiz": true, "steps": 5, "why": true}, "saltHydro": {"quiz": true, "steps": 5, "why": true}, "sentenceFix": {"quiz": true, "steps": 5, "why": true}, "sentenceFixMid": {"quiz": true, "steps": 5, "why": true}, "sequence": {"quiz": true, "steps": 5, "why": true}, "seriesParallel": {"quiz": true, "steps": 5, "why": true}, "similar": {"quiz": true, "steps": 5, "why": true}, "simplePresent": {"quiz": true, "steps": 6, "why": true}, "sine": {"quiz": true, "steps": 5, "why": true}, "solidGeo": {"quiz": true, "steps": 5, "why": true}, "solubility": {"quiz": true, "steps": 5, "why": true}, "solutionPrep": {"quiz": true, "steps": 5, "why": true}, "sound": {"quiz": true, "steps": 6, "why": true}, "soundWave": {"quiz": true, "steps": 4, "why": true}, "statsProb": {"quiz": true, "steps": 6, "why": true}, "strokeOrder": {"quiz": true, "steps": 6, "why": true}, "subjunctive": {"quiz": true, "steps": 6, "why": true}, "sumSeries": {"quiz": true, "steps": 6, "why": true}, "surfaceArea": {"quiz": true, "steps": 5, "why": true}, "synonym": {"quiz": true, "steps": 5, "why": true}, "sysEq": {"quiz": true, "steps": 5, "why": true}, "tangent": {"quiz": true, "steps": 5, "why": true}, "tensSub": {"quiz": true, "steps": 6, "why": true}, "tenseReview": {"quiz": true, "steps": 6, "why": true}, "therebe": {"quiz": true, "steps": 6, "why": true}, "thermo": {"quiz": true, "steps": 6, "why": true}, "tianjingsha": {"quiz": true, "steps": 6, "why": true}, "timeUnit": {"quiz": true, "steps": 5, "why": true}, "tone": {"quiz": true, "steps": 5, "why": true}, "trigTransform": {"quiz": true, "steps": 5, "why": true}, "twoForce": {"quiz": true, "steps": 5, "why": true}, "valence": {"quiz": true, "steps": 6, "why": true}, "vectors": {"quiz": true, "steps": 5, "why": true}, "volume": {"quiz": true, "steps": 5, "why": true}, "water": {"quiz": true, "steps": 5, "why": true}, "weatherSeason": {"quiz": true, "steps": 4, "why": true}, "workEk": {"quiz": true, "steps": 5, "why": true}, "workPower": {"quiz": true, "steps": 4, "why": true}, "workProblem": {"quiz": true, "steps": 5, "why": true}, "zhi": {"quiz": true, "steps": 6, "why": true}};
+
+</script>
+<script>
+/* 知了课堂 · 教学计划数据（由 teaching/build_app_data.py 生成，请勿手改） */
+window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","focus":"幼小衔接：从“数数”到“写数”，拼音与识字起步，注意力单次不超过 15 分钟，多用实物、动画与游戏。","subjects":[{"s":"数学","units":[{"n":"准备课：数一数与比大小","w":1,"pts":"数数（1~10）、一一对应、同样多/多/少","lv":"A 会手口一致点数；B 用一一对应比较；C 用“多、少、同样多”说一句话","les":[30]},{"n":"位置","w":1,"pts":"上/下、前/后、左/右","lv":"A 辨认方位；B 用方位词描述物体位置；C 按指令摆放并复述","les":[]},{"n":"1~5 的认识和加减法","w":2.5,"pts":"数的认识、分与合、加法减法含义、0 的认识","lv":"A 认读写 1~5；B 5 以内加减口算；C 看图编加/减法故事","les":[]},{"n":"认识图形（一）","w":1,"pts":"长方体、正方体、圆柱、球","lv":"A 辨认四种立体图形；B 按特征分类；C 在生活中找同形物体","les":[]},{"n":"6~10 的认识和加减法","w":3,"pts":"6~10 的认识、10 以内加减、连加连减、加减混合","lv":"A 认读写；B 10 以内口算熟练；C 看图列两步算式","les":[]},{"n":"11~20 各数的认识","w":1.5,"pts":"数位（十位/个位）、11~20 的组成","lv":"A 数出并认读；B 说清“1 个十和几个一”；C 用计数器拨数","les":[]},{"n":"认识钟表","w":1,"pts":"整时、半时、时针分针","lv":"A 认整时；B 认半时并拨钟；C 说出自己一天的作息时间","les":[12]},{"n":"20 以内的进位加法","w":2.5,"pts":"凑十法、9 加几、8/7/6 加几、解决问题","lv":"A 会凑十；B 20 以内进位加口算；C 用“拆小数凑大数”讲算理","les":[9]},{"n":"总复习","w":2,"pts":"数与运算、图形、位置、钟表综合","lv":"A 课本回顾；B 综合练习；C 生活情境闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（一）","w":2,"pts":"象形字、笔画名称、笔顺规则、写字姿势","lv":"A 认读生字；B 按笔顺书写；C 说出字的笔画数","les":[43]},{"n":"汉语拼音","w":3,"pts":"声母、韵母、整体认读音节、四声、拼读","lv":"A 认读声韵母；B 准确拼读与标调；C 借助拼音读儿歌","les":[5,42]},{"n":"阅读（课文 1~4 单元）","w":6,"pts":"朗读与指读、识字方法、儿童诗与童话、标点初识","lv":"A 跟读正确；B 读出停顿；C 说出课文讲了什么","les":[]},{"n":"口语交际","w":1.5,"pts":"我说你做、我们做朋友、用多大的声音","lv":"A 敢开口；B 说完整句；C 听清要求再回应","les":[]},{"n":"和大人一起读 / 快乐读书吧","w":2,"pts":"亲子共读、儿歌童谣","lv":"A 每天 10 分钟；B 指读跟读；C 复述一句","les":[]},{"n":"期末复习","w":3,"pts":"拼音、识字、朗读、看图说话","lv":"A 字词过关；B 朗读流利；C 看图说 2~3 句","les":[]}]}]},{"stage":"小学","grade":"一年级","sem":"下","focus":"识字量提速（会认 400 字左右），20 以内退位减法是本学期最大难点，需配合“破十法”反复操作。","subjects":[{"s":"数学","units":[{"n":"认识图形（二）","w":1,"pts":"长方形、正方形、三角形、圆、七巧板","lv":"A 辨认平面图形；B 说出边的特征；C 用七巧板拼图","les":[]},{"n":"20 以内的退位减法","w":3,"pts":"破十法、平十法、十几减 9/8/7/6","lv":"A 会用破十法；B 20 以内退位减口算；C 讲清“破十”的道理","les":[57]},{"n":"分类与整理","w":1,"pts":"按单一标准分类、简单统计表","lv":"A 会分类；B 计数并填表；C 说出分类理由","les":[]},{"n":"100 以内数的认识","w":2.5,"pts":"数数、数的组成、比大小、整十数加减","lv":"A 数到 100；B 说组成与大小；C 估数（一把抓）","les":[]},{"n":"认识人民币","w":1,"pts":"元角分、换算、简单购物","lv":"A 认币值；B 1 元=10 角换算；C 模拟购物找零","les":[]},{"n":"100 以内的加法和减法（一）","w":3,"pts":"整十数加减、两位数加减一位数/整十数、竖式初识","lv":"A 口算整十数；B 竖式对齐；C 解决“求比多/少”","les":[31]},{"n":"找规律","w":1,"pts":"图形与数字的简单规律","lv":"A 找出重复单元；B 接着画/填；C 自创规律","les":[]},{"n":"总复习","w":2.5,"pts":"100 以内加减、图形、人民币、规律","lv":"A 计算过关；B 综合应用；C 生活闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（二）","w":3,"pts":"偏旁部首、合体字结构、形声字初识","lv":"A 认读生字；B 按结构分类；C 说出形旁声旁","les":[20]},{"n":"阅读（课文 1~4 单元）","w":6,"pts":"古诗《静夜思》、童话、寓言、春天/家乡主题","lv":"A 正确朗读；B 读出感情；C 说出喜欢的句子和理由","les":[3]},{"n":"看图写话","w":2,"pts":"看单幅图说完整话、时间地点人物事情","lv":"A 说一句完整话；B 写 2~3 句；C 加上“怎么样”","les":[46]},{"n":"口语交际","w":1.5,"pts":"听故事讲故事、打电话","lv":"A 听清；B 说完整；C 有礼貌地回应","les":[]},{"n":"快乐读书吧","w":1,"pts":"读读童谣和儿歌","lv":"A 每天 10 分钟；B 背诵 2 首；C 仿编一句","les":[]},{"n":"期末复习","w":3,"pts":"识字、朗读、写话、查字典初识","lv":"A 字词过关；B 写话通顺；C 独立读短文","les":[]}]}]},{"stage":"小学","grade":"二年级","sem":"上","focus":"乘法口诀是本学期的“地基”，要求人人过关、脱口而出；同时开始规范书写与量词积累。","subjects":[{"s":"数学","units":[{"n":"长度单位","w":1,"pts":"厘米、米、估测、线段","lv":"A 认尺量长；B 选对单位；C 估测并验证","les":[]},{"n":"100 以内的加法和减法（二）","w":2.5,"pts":"进位加、退位减、竖式计算、连加连减","lv":"A 竖式对齐；B 熟练笔算；C 解决两步问题","les":[31]},{"n":"角的初步认识","w":1.5,"pts":"角、直角、锐角、钝角","lv":"A 认角；B 用三角尺比直角；C 数图形中的角","les":[18]},{"n":"表内乘法（一）","w":2.5,"pts":"乘法的意义、2~6 的乘法口诀","lv":"A 理解“几个几”；B 口诀背诵；C 看图列乘法","les":[10,16]},{"n":"观察物体（一）","w":1,"pts":"从不同位置观察物体","lv":"A 说出看到的形状；B 判断谁看到的；C 想象背面","les":[]},{"n":"表内乘法（二）","w":2.5,"pts":"7~9 的乘法口诀、解决问题","lv":"A 口诀熟练；B 一句口诀算两题；C 用乘法解决实际问题","les":[16]},{"n":"认识时间","w":1.5,"pts":"分、时、1 时=60 分、几时几分","lv":"A 认几时几分；B 拨时间；C 计算经过时间","les":[12,26]},{"n":"数学广角——搭配（一）","w":1,"pts":"简单的排列与组合","lv":"A 列举不遗漏；B 有序思考；C 说清“为什么这样排”","les":[]},{"n":"总复习","w":2.5,"pts":"加减笔算、乘法口诀、角、时间","lv":"A 计算过关；B 应用题；C 闯关综合","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（三）","w":2.5,"pts":"量词、部首查字法、词语积累","lv":"A 正确使用常见量词；B 查字典；C 积累并运用词语","les":[44]},{"n":"阅读（课文 1~4 单元）","w":6,"pts":"科普童话、寓言二则（画蛇添足）、家乡/伟人主题","lv":"A 读通课文；B 说出道理；C 联系生活举例","les":[7]},{"n":"口语交际","w":1.5,"pts":"有趣的动物、商量","lv":"A 说清楚；B 用礼貌用语；C 商量并达成一致","les":[]},{"n":"写话","w":2.5,"pts":"写自己想说的话、日记格式初识","lv":"A 句子通顺；B 写 3~5 句；C 加入时间顺序","les":[]},{"n":"快乐读书吧","w":1,"pts":"读读童话故事","lv":"A 每天 15 分钟；B 讲一个故事；C 说说喜欢谁","les":[]},{"n":"期末复习","w":4,"pts":"字词、朗读、写话、积累","lv":"A 字词过关；B 阅读短文；C 写话有条理","les":[]}]}]},{"stage":"小学","grade":"二年级","sem":"下","focus":"表内除法与有余数除法是核心；混合运算首次出现“先乘除后加减”，必须讲清算理。","subjects":[{"s":"数学","units":[{"n":"数据收集整理","w":1,"pts":"调查、记录、简单统计表","lv":"A 会记录；B 填表读数；C 根据数据提问题","les":[38]},{"n":"表内除法（一）","w":2.5,"pts":"平均分、除法的意义、用口诀求商","lv":"A 理解平均分；B 口诀求商；C 说清算理","les":[17]},{"n":"图形的运动（一）","w":1,"pts":"轴对称、平移、旋转","lv":"A 辨认；B 判断运动方式；C 动手做对称图形","les":[]},{"n":"表内除法（二）","w":2,"pts":"用 7~9 的口诀求商、解决问题","lv":"A 求商熟练；B 一步应用；C 两步应用","les":[17]},{"n":"混合运算","w":2,"pts":"同级运算、先乘除后加减、小括号","lv":"A 说运算顺序；B 正确计算；C 列综合算式","les":[33]},{"n":"有余数的除法","w":2.5,"pts":"余数、余数与除数的关系、竖式","lv":"A 理解“剩下不够分”；B 竖式计算；C 进一法/去尾法","les":[32]},{"n":"万以内数的认识","w":2,"pts":"千、万、读写、比大小、近似数","lv":"A 数位顺序；B 读写与比较；C 估算","les":[]},{"n":"克和千克","w":1,"pts":"质量单位、称量","lv":"A 认单位；B 估重；C 换算 1 千克=1000 克","les":[]},{"n":"数学广角——推理","w":1,"pts":"简单逻辑推理","lv":"A 用排除法；B 列表推理；C 说清推理过程","les":[]},{"n":"总复习","w":2.5,"pts":"除法、混合运算、万以内数、统计","lv":"A 计算过关；B 解决问题；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（四）","w":2.5,"pts":"近义词与反义词、词语搭配","lv":"A 找出近反义词；B 正确搭配；C 替换词语比较表达效果","les":[27]},{"n":"阅读（课文 1~4 单元）","w":6,"pts":"春天/关爱/传统文化/童话主题，古诗二首","lv":"A 读正确；B 读流利有感情；C 说出人物心情","les":[]},{"n":"口语交际","w":1.5,"pts":"注意说话的语气、推荐一部动画片","lv":"A 说清楚；B 语气合适；C 有条理推荐","les":[]},{"n":"写话","w":2.5,"pts":"看图写话（多幅图）、按顺序写","lv":"A 说清每幅图；B 用连接词；C 加想象","les":[46]},{"n":"快乐读书吧","w":1,"pts":"读读儿童故事","lv":"A 每天 15 分钟；B 复述；C 评价人物","les":[]},{"n":"期末复习","w":4,"pts":"字词、阅读、写话","lv":"A 字词过关；B 短文阅读；C 写话完整","les":[]}]}]},{"stage":"小学","grade":"三年级","sem":"上","focus":"从“看图写话”过渡到“命题作文”，数学进入多位数运算与分数启蒙，是小学第一个分水岭。","subjects":[{"s":"数学","units":[{"n":"时分秒","w":1.5,"pts":"秒、时间计算、经过时间","lv":"A 认读秒；B 时分秒换算；C 计算经过时间","les":[26]},{"n":"万以内的加法和减法（一）","w":1.5,"pts":"口算、估算","lv":"A 口算；B 估算合理；C 用估算检验","les":[31]},{"n":"测量","w":2,"pts":"毫米、分米、千米、吨","lv":"A 认单位；B 单位换算；C 选合适单位","les":[]},{"n":"万以内的加法和减法（二）","w":2.5,"pts":"连续进位加、连续退位减、验算","lv":"A 竖式正确；B 熟练笔算；C 用验算找错","les":[31]},{"n":"倍的认识","w":1.5,"pts":"倍的意义、求一个数的几倍","lv":"A 说清“几倍”；B 画线段图；C 解决倍数问题","les":[]},{"n":"多位数乘一位数","w":3,"pts":"口算乘法、笔算乘法、0 的处理、估算","lv":"A 竖式对齐；B 熟练笔算；C 解决“归一/归总”","les":[22]},{"n":"长方形和正方形","w":2,"pts":"特征、周长、拼组","lv":"A 说特征；B 算周长；C 拼组后周长变化","les":[24]},{"n":"分数的初步认识","w":2.5,"pts":"几分之一、几分之几、同分母加减","lv":"A 理解平均分；B 读写分数；C 比较大小","les":[1]},{"n":"数学广角——集合","w":1,"pts":"重叠问题（韦恩图）","lv":"A 圈出重叠；B 用图计算；C 说清算理","les":[]},{"n":"总复习","w":2.5,"pts":"计算、测量、图形、分数","lv":"A 计算过关；B 解决问题；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（五）","w":2,"pts":"钢笔字起步、标点符号规范","lv":"A 书写工整；B 正确使用逗号句号问号叹号；C 修改标点错误","les":[13]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"学校/金秋/童话/预测/观察/祖国/大自然/美好品质","lv":"A 读通课文；B 复述与概括；C 体会关键词句","les":[]},{"n":"习作","w":3,"pts":"猜猜他是谁、写日记、续写故事、这儿真美","lv":"A 写一段通顺的话；B 有中心句；C 用上好词好句","les":[]},{"n":"口语交际","w":1.5,"pts":"我的暑假生活、名字里的故事","lv":"A 说清楚；B 有条理；C 回应他人","les":[]},{"n":"快乐读书吧","w":1,"pts":"在那奇妙的王国里（童话）","lv":"A 每天 20 分钟；B 讲一个童话；C 编结尾","les":[]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础过关；B 阅读答题；C 习作完整","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 Hello / Colours","w":3,"pts":"问候、自我介绍、颜色词、字母 Aa~Hh、be 动词 am/is/are","lv":"A 打招呼；B 用 be 动词介绍；C 说出 8 种颜色","les":[48,19]},{"n":"Unit 3~4 Look at me / We love animals","w":3,"pts":"身体部位、动物、字母 Ii~Pp","lv":"A 指认部位；B 说出动物名；C 描述“It has...”","les":[]},{"n":"Unit 5~6 Let's eat / Happy birthday","w":3,"pts":"食物、数字 1~10、字母 Qq~Zz","lv":"A 说出食物；B 数数；C 表达喜好","les":[52]},{"n":"Phonics 与字母书写","w":2,"pts":"26 个字母、字母音","lv":"A 认读；B 规范书写；C 拼读简单词","les":[48]},{"n":"期末复习","w":3,"pts":"问候、颜色、动物、食物、数字","lv":"A 词汇过关；B 句型运用；C 简单对话","les":[]}]},{"s":"科学","units":[{"n":"水","w":3,"pts":"水的三态、蒸发与凝结、水结冰","lv":"A 说出三态；B 举例说明变化；C 设计简单实验","les":[4]},{"n":"空气","w":3,"pts":"空气占据空间、有质量、风","lv":"A 说出特征；B 用实验验证；C 解释生活现象","les":[]},{"n":"天气","w":4,"pts":"气温、云、雨、风向、天气日历","lv":"A 记录天气；B 使用温度计；C 描述一周天气","les":[55]},{"n":"期末复习与观察记录","w":3,"pts":"三单元整合、长期观察","lv":"A 回顾；B 整理记录；C 汇报发现","les":[]}]}]},{"stage":"小学","grade":"三年级","sem":"下","focus":"面积与周长易混，必须“动手铺一铺”区分；除数是一位数的除法是笔算关键期。","subjects":[{"s":"数学","units":[{"n":"位置与方向（一）","w":1.5,"pts":"东南西北、地图方向","lv":"A 辨认方向；B 看简单地图；C 描述路线","les":[]},{"n":"除数是一位数的除法","w":3,"pts":"口算除法、笔算除法、商中间/末尾有 0","lv":"A 试商；B 熟练笔算；C 解决平均分问题","les":[32]},{"n":"复式统计表","w":1.5,"pts":"复式统计表、数据分析","lv":"A 读表；B 填表；C 比较并说明","les":[38]},{"n":"两位数乘两位数","w":2.5,"pts":"口算、笔算、估算","lv":"A 竖式；B 熟练笔算；C 解决连乘问题","les":[22]},{"n":"面积","w":3,"pts":"面积单位、长方形/正方形面积、面积与周长区别","lv":"A 认单位；B 用公式计算；C 解决铺地砖问题","les":[11]},{"n":"年月日","w":2,"pts":"大月小月、平年闰年、24 时计时法","lv":"A 认日期；B 判断闰年；C 计算天数","les":[26]},{"n":"小数的初步认识","w":2,"pts":"小数的读写、比较、简单加减","lv":"A 认读小数；B 比较大小；C 解决元角分问题","les":[23]},{"n":"数学广角——搭配（二）","w":1,"pts":"排列组合、简单的比赛场次","lv":"A 有序列举；B 用乘法算；C 说清思路","les":[]},{"n":"总复习","w":2.5,"pts":"除法、面积、年月日、小数","lv":"A 计算过关；B 综合应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（六）","w":2,"pts":"形声字、多音字、词语积累","lv":"A 认读；B 辨多音；C 据义定音","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"自然/寓言/传统文化/观察与发现/想象/童年","lv":"A 读通；B 概括段意；C 体会表达方法","les":[]},{"n":"习作","w":3,"pts":"我的植物朋友、看图画写一写、奇妙的想象","lv":"A 写清楚；B 按顺序；C 用上观察所得","les":[]},{"n":"口语交际","w":1.5,"pts":"春游去哪儿玩、劝告","lv":"A 说清楚；B 讲理由；C 委婉劝告","les":[]},{"n":"快乐读书吧","w":1,"pts":"小故事大道理（寓言）","lv":"A 读寓言；B 说出寓意；C 联系生活","les":[7]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础过关；B 阅读答题；C 习作有中心","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 Welcome back / My family","w":3,"pts":"学校生活、家庭成员、字母发音","lv":"A 介绍家人；B 用“This is...”；C 简单问答","les":[49]},{"n":"Unit 3~4 At the zoo / Where is my car","w":3,"pts":"动物、方位介词 in/on/under","lv":"A 说出动物；B 用介词描述位置；C 找物品游戏","les":[]},{"n":"Unit 5~6 Do you like pears / How many","w":3,"pts":"水果、数字 11~20","lv":"A 说出水果；B 询问数量；C 表达喜好","les":[52]},{"n":"期末复习","w":3,"pts":"家庭、动物、方位、水果、数字","lv":"A 词汇过关；B 句型；C 对话表演","les":[]}]},{"s":"科学","units":[{"n":"植物的生长变化","w":4,"pts":"种子萌发、根茎叶、开花结果、生命周期","lv":"A 说出结构；B 记录生长；C 解释变化原因","les":[29]},{"n":"动物的一生","w":3,"pts":"卵生与胎生、变态发育","lv":"A 分类；B 描述周期；C 比较不同动物","les":[]},{"n":"太阳、地球和月球","w":3,"pts":"昼夜、月相、日食月食","lv":"A 说出特征；B 解释昼夜；C 观察记录月相","les":[]},{"n":"期末复习","w":2,"pts":"植物、动物、天体","lv":"A 回顾；B 整理记录；C 汇报","les":[]}]}]},{"stage":"小学","grade":"四年级","sem":"上","focus":"大数、角度、三位数乘两位数是计算高峰；“数学广角—优化”开始渗透统筹思想。","subjects":[{"s":"数学","units":[{"n":"大数的认识","w":3,"pts":"亿以内数的读写、改写、近似数、数的产生","lv":"A 读写；B 改写与省略；C 比较与估算","les":[]},{"n":"公顷和平方千米","w":1,"pts":"大面积单位、换算","lv":"A 认单位；B 换算；C 估计校园面积","les":[]},{"n":"角的度量","w":1.5,"pts":"直线射线线段、角的度量、角的分类","lv":"A 用量角器；B 画指定角；C 计算角的和差","les":[18]},{"n":"三位数乘两位数","w":2,"pts":"笔算、积的变化规律、速度×时间","lv":"A 竖式；B 熟练笔算；C 解决行程问题","les":[22]},{"n":"平行四边形和梯形","w":2.5,"pts":"平行与垂直、高的画法、特征","lv":"A 认图形；B 画高；C 说清关系","les":[]},{"n":"除数是两位数的除法","w":2.5,"pts":"试商、调商、商不变规律","lv":"A 试商；B 熟练笔算；C 简算","les":[32]},{"n":"条形统计图","w":1.5,"pts":"一格表示多个单位、数据分析","lv":"A 读图；B 画图；C 根据数据判断","les":[38]},{"n":"数学广角——优化","w":1,"pts":"沏茶问题、烙饼问题","lv":"A 说出方案；B 找最优；C 说清“为什么最优”","les":[]},{"n":"总复习","w":2.5,"pts":"大数、乘除、图形、统计","lv":"A 计算过关；B 综合应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（七）","w":2,"pts":"字理识字、书写规范","lv":"A 认读；B 书写美观；C 归类整理","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"自然之美/提问策略/神话/成长故事/说明性文章、比喻与拟人","lv":"A 读通；B 辨析比喻拟人；C 仿写句子","les":[45]},{"n":"习作","w":3,"pts":"推荐一个好地方、小小“动物园”、写观察日记","lv":"A 写清楚；B 有顺序；C 写出特点","les":[]},{"n":"口语交际","w":1.5,"pts":"我们与环境、爱护眼睛保护视力","lv":"A 说清楚；B 有条理；C 提出建议","les":[]},{"n":"快乐读书吧","w":1,"pts":"很久很久以前（神话）","lv":"A 读神话；B 讲神话；C 比较中外神话","les":[]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础；B 阅读；C 习作","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 My classroom / My schoolbag","w":3,"pts":"教室物品、书包文具、颜色复习","lv":"A 说出物品；B 用“What's in...”；C 描述教室","les":[14]},{"n":"Unit 3~4 My friends / My home","w":3,"pts":"外貌描述、房间与家具","lv":"A 描述外貌；B 用“Where are...”；C 介绍家","les":[49]},{"n":"Unit 5~6 Dinner's ready / Meet my family","w":3,"pts":"食物、家庭称谓、祈使句","lv":"A 说出食物；B 用“Pass me...”；C 点餐对话","les":[51]},{"n":"期末复习","w":3,"pts":"教室、朋友、家庭、食物","lv":"A 词汇；B 句型；C 对话","les":[]}]},{"s":"科学","units":[{"n":"声音","w":4,"pts":"声音的产生与传播、音调响度音色、噪声","lv":"A 说出特征；B 用实验说明；C 解释生活现象","les":[60]},{"n":"呼吸与消化","w":4,"pts":"呼吸器官、消化器官、保护身体","lv":"A 说出器官；B 描述过程；C 提出保健建议","les":[]},{"n":"运动和力","w":4,"pts":"摩擦力、拉力、弹力、设计小车","lv":"A 说出力的作用；B 测量力；C 设计对比实验","les":[54]},{"n":"期末复习","w":2,"pts":"声音、呼吸消化、力","lv":"A 回顾；B 实验报告；C 汇报","les":[]}]}]},{"stage":"小学","grade":"四年级","sem":"下","focus":"运算定律是简算基础；三角形内角和与小数的意义是重点；鸡兔同笼用“抬腿法”最直观。","subjects":[{"s":"数学","units":[{"n":"四则运算","w":2.5,"pts":"运算顺序、括号、0 的运算","lv":"A 说顺序；B 正确计算；C 列综合算式","les":[33]},{"n":"观察物体（二）","w":1,"pts":"从前面/上面/左面观察","lv":"A 辨认视图；B 画出视图；C 由视图还原","les":[]},{"n":"运算定律","w":2.5,"pts":"加法交换/结合、乘法交换/结合/分配","lv":"A 说出定律；B 简便计算；C 自编简算题","les":[33]},{"n":"小数的意义和性质","w":3,"pts":"小数的意义、性质、小数点移动、单位换算","lv":"A 读写；B 化简与改写；C 解释“为什么”","les":[23]},{"n":"三角形","w":2,"pts":"三边关系、内角和、分类","lv":"A 分类；B 求内角；C 判断能否围成","les":[]},{"n":"小数的加法和减法","w":2,"pts":"小数点对齐、简便运算","lv":"A 对齐；B 熟练计算；C 解决购物问题","les":[23]},{"n":"图形的运动（二）","w":1.5,"pts":"轴对称、平移","lv":"A 画对称轴；B 平移图形；C 设计图案","les":[]},{"n":"平均数与条形统计图","w":2,"pts":"平均数、复式条形统计图","lv":"A 求平均；B 读图；C 用数据说话","les":[38]},{"n":"数学广角——鸡兔同笼","w":1.5,"pts":"假设法、抬腿法","lv":"A 用列表试；B 用假设法；C 讲清抬腿法","les":[58]},{"n":"总复习","w":2,"pts":"运算定律、小数、三角形、统计","lv":"A 计算；B 应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（八）","w":2,"pts":"形近字、多音字、词语辨析","lv":"A 认读；B 辨析；C 正确运用","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"乡村生活/科普/现代诗/动物/游记/成长","lv":"A 读通；B 体会情感；C 学习表达方法","les":[]},{"n":"习作","w":3,"pts":"我的乐园、我的奇思妙想、我学会了____","lv":"A 写清楚；B 有细节；C 有真情实感","les":[]},{"n":"口语交际","w":1.5,"pts":"转述、朋友相处的秘诀","lv":"A 转述准确；B 有条理；C 给出建议","les":[]},{"n":"快乐读书吧","w":1,"pts":"十万个为什么（科普）","lv":"A 读科普；B 提问题；C 查资料解答","les":[]},{"n":"句子与病句专项","w":2,"pts":"句子排序、常见病句（成分残缺/搭配不当）","lv":"A 找出毛病；B 修改；C 说清理由","les":[47]},{"n":"期末复习","w":1.5,"pts":"字词、阅读、习作","lv":"A 基础；B 阅读；C 习作","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 My school / What time is it","w":3,"pts":"学校场所、时间表达","lv":"A 说出场所；B 问时间；C 介绍作息","les":[]},{"n":"Unit 3~4 Weather / At the farm","w":3,"pts":"天气、农场动物与蔬菜","lv":"A 说天气；B 描述农场；C 问答","les":[50]},{"n":"Unit 5~6 My clothes / Shopping","w":3,"pts":"衣物、购物、价格","lv":"A 说衣物；B 询问价格；C 购物对话","les":[]},{"n":"期末复习","w":3,"pts":"学校、时间、天气、购物","lv":"A 词汇；B 句型；C 情景对话","les":[]}]},{"s":"科学","units":[{"n":"电路","w":4,"pts":"简单电路、导体与绝缘体、开关","lv":"A 连接电路；B 判断导体；C 设计并排查故障","les":[21]},{"n":"岩石与土壤","w":4,"pts":"岩石种类、土壤成分、保护土壤","lv":"A 辨认；B 观察实验；C 提出保护建议","les":[56]},{"n":"植物的生长（拓展）","w":3,"pts":"根茎叶功能、光合作用初识","lv":"A 说出功能；B 做对照实验；C 解释现象","les":[29]},{"n":"期末复习","w":2,"pts":"电路、岩石土壤、植物","lv":"A 回顾；B 实验报告；C 汇报","les":[]}]}]},{"stage":"小学","grade":"五年级","sem":"上","focus":"简易方程是代数思维的起点（用字母表示数→等式性质→解方程）；多边形面积靠“剪拼转化”。","subjects":[{"s":"数学","units":[{"n":"小数乘法","w":2.5,"pts":"小数乘整数/小数、积的近似数、整数运算定律推广","lv":"A 竖式；B 熟练计算；C 解决购物/面积问题","les":[23]},{"n":"位置","w":1,"pts":"用数对表示位置","lv":"A 写数对；B 描点；C 用数对描述路线","les":[]},{"n":"小数除法","w":2.5,"pts":"除数是整数/小数、循环小数、商的近似数","lv":"A 移动小数点；B 熟练计算；C 解决实际问题","les":[23]},{"n":"可能性","w":1.5,"pts":"确定与不确定、可能性大小","lv":"A 判断；B 比较大小；C 设计公平游戏","les":[41]},{"n":"简易方程","w":3.5,"pts":"用字母表示数、等式的性质、解方程、列方程解应用题","lv":"A 写方程；B 解方程；C 用方程解“和差倍”","les":[]},{"n":"多边形的面积","w":3,"pts":"平行四边形、三角形、梯形面积、组合图形","lv":"A 记公式；B 计算；C 用剪拼说清推导","les":[36]},{"n":"数学广角——植树问题","w":2,"pts":"两端都栽/只栽一端/两端不栽、封闭图形","lv":"A 分清类型；B 用公式；C 解决实际","les":[59]},{"n":"总复习","w":2,"pts":"小数乘除、方程、面积","lv":"A 计算；B 应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（九）","w":2,"pts":"词语感情色彩、书写","lv":"A 认读；B 辨析；C 运用","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"万物有灵/阅读策略（提高速度）/民间故事/爱国/说明文","lv":"A 读通；B 用策略读；C 概括与体会","les":[]},{"n":"习作","w":3,"pts":"我的心爱之物、“漫画”老师、缩写故事","lv":"A 写清楚；B 有细节；C 表达真情","les":[]},{"n":"口语交际","w":1.5,"pts":"制定班级公约、讲民间故事","lv":"A 说清楚；B 有顺序；C 有感染力","les":[]},{"n":"快乐读书吧","w":1,"pts":"从前有座山（民间故事）","lv":"A 读故事；B 讲完整；C 比较不同版本","les":[]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础；B 阅读；C 习作","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 What's he like / My week","w":3,"pts":"外貌性格、星期与课程","lv":"A 描述人物；B 说星期；C 问答","les":[14]},{"n":"Unit 3~4 What would you like / What can you do","w":3,"pts":"食物、能力 can","lv":"A 点餐；B 说能力；C 调查表","les":[]},{"n":"Unit 5~6 There is a big bed / In a nature park","w":3,"pts":"There be 句型、自然公园","lv":"A 用 There be；B 描述场景；C 看图说话","les":[]},{"n":"时态与三单","w":2,"pts":"一般现在时、第三人称单数 -s","lv":"A 认出 -s；B 正确变形；C 描述他人日常","les":[8]},{"n":"期末复习","w":2,"pts":"人物、课程、食物、There be","lv":"A 词汇；B 句型；C 对话","les":[]}]},{"s":"科学","units":[{"n":"光","w":4,"pts":"光源、光的传播、影子、光的反射","lv":"A 说出规律；B 做小孔成像；C 解释影子变化","les":[53]},{"n":"地球表面的变化","w":4,"pts":"地形地貌、内部运动、风化","lv":"A 说出类型；B 模拟实验；C 解释成因","les":[]},{"n":"计量时间","w":3,"pts":"水钟、摆钟、计时工具发展","lv":"A 说出工具；B 制作水钟；C 比较精度","les":[]},{"n":"期末复习","w":2,"pts":"光、地表变化、计时","lv":"A 回顾；B 实验；C 汇报","les":[]}]}]},{"stage":"小学","grade":"五年级","sem":"下","focus":"因数与倍数、分数意义是全册核心；长方体的表面积与体积需大量动手操作。","subjects":[{"s":"数学","units":[{"n":"观察物体（三）","w":1,"pts":"根据视图还原立体图形","lv":"A 辨认；B 搭一搭；C 说清推理","les":[]},{"n":"因数与倍数","w":3,"pts":"因数倍数、2/5/3 的倍数特征、质数合数","lv":"A 找一个数的因数；B 判断倍数特征；C 分解质因数","les":[]},{"n":"长方体和正方体","w":3,"pts":"特征、表面积、体积、容积单位","lv":"A 认特征；B 算表面积体积；C 解决“无盖/切割”问题","les":[25,37]},{"n":"分数的意义和性质","w":3.5,"pts":"分数意义、分数与除法、基本性质、约分通分","lv":"A 说意义；B 约分通分；C 比较大小","les":[34]},{"n":"图形的运动（三）","w":1.5,"pts":"旋转、设计图案","lv":"A 说旋转要素；B 画旋转 90°；C 设计图案","les":[]},{"n":"分数的加法和减法","w":2.5,"pts":"同分母、异分母加减、分数加减混合","lv":"A 通分；B 熟练计算；C 解决实际问题","les":[34]},{"n":"折线统计图","w":1.5,"pts":"单式/复式折线统计图","lv":"A 读图；B 画图；C 分析趋势","les":[38]},{"n":"数学广角——找次品","w":1,"pts":"天平找次品、最优分组","lv":"A 会分 3 份；B 找最优次数；C 说清道理","les":[]},{"n":"总复习","w":2,"pts":"因数倍数、分数、体积、统计","lv":"A 计算；B 应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（十）","w":2,"pts":"文言字词初识、书写","lv":"A 认读；B 解释常见字；C 朗读文言短句","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"古典名著/童年往事/说明文/人物描写/思维火花","lv":"A 读通；B 读懂人物；C 学习描写方法","les":[]},{"n":"习作","w":3,"pts":"那一刻我长大了、写读后感、中国的世界文化遗产","lv":"A 写清楚；B 有详略；C 有感受","les":[]},{"n":"口语交际","w":1.5,"pts":"走进他们的童年、怎么表演课本剧","lv":"A 说清楚；B 有条理；C 合作表演","les":[]},{"n":"快乐读书吧","w":1,"pts":"读古典名著","lv":"A 读片段；B 说人物；C 讲一个故事","les":[125]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础；B 阅读；C 习作","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 My day / My favourite season","w":3,"pts":"日常作息、季节与活动","lv":"A 说作息；B 描述季节；C 问答","les":[]},{"n":"Unit 3~4 My school calendar / When is Easter","w":3,"pts":"月份、节日、日期","lv":"A 说月份；B 问日期；C 介绍节日","les":[]},{"n":"Unit 5~6 Whose dog is it / Work quietly","w":3,"pts":"现在进行时、祈使句与规则","lv":"A 用 be+doing；B 描述正在做；C 说规则","les":[28]},{"n":"期末复习","w":3,"pts":"作息、季节、月份、进行时","lv":"A 词汇；B 句型；C 对话","les":[]}]},{"s":"科学","units":[{"n":"生物与环境","w":4,"pts":"食物链、生态瓶、环境对生物的影响","lv":"A 写食物链；B 制作生态瓶；C 解释平衡","les":[86]},{"n":"热","w":4,"pts":"热的传递、保温与散热、热胀冷缩","lv":"A 说出方式；B 做实验；C 解释生活现象","les":[]},{"n":"地球的运动","w":3,"pts":"自转与公转、昼夜与四季","lv":"A 说出运动；B 模拟实验；C 解释现象","les":[]},{"n":"期末复习","w":2,"pts":"生态、热、地球运动","lv":"A 回顾；B 实验；C 汇报","les":[]}]}]},{"stage":"小学","grade":"六年级","sem":"上","focus":"分数乘除法是分数应用的核心（单位“1”的判断）；圆的认识与周长面积要为初中几何打底。","subjects":[{"s":"数学","units":[{"n":"分数乘法","w":2.5,"pts":"分数乘整数/分数、简便运算、倒数","lv":"A 计算；B 约分简算；C 解决“求一个数的几分之几”","les":[]},{"n":"位置与方向（二）","w":1.5,"pts":"用方向和距离确定位置","lv":"A 描述位置；B 画路线图；C 综合应用","les":[]},{"n":"分数除法","w":2.5,"pts":"倒数、分数除法、比与除法关系","lv":"A 计算；B 找单位“1”；C 工程问题","les":[40]},{"n":"比","w":2,"pts":"比的意义、化简比、按比分配","lv":"A 求比值；B 化简；C 按比分配","les":[]},{"n":"圆","w":3,"pts":"圆的认识、周长、面积、扇形","lv":"A 说半径直径；B 算周长面积；C 求圆环/组合图形","les":[2]},{"n":"百分数（一）","w":2.5,"pts":"百分数意义、与分数小数互化、解决问题","lv":"A 互化；B 求百分率；C 解决增减问题","les":[35]},{"n":"扇形统计图","w":1.5,"pts":"扇形统计图、选择合适的统计图","lv":"A 读图；B 计算百分比；C 选择图表说明理由","les":[38]},{"n":"数学广角——数与形","w":1,"pts":"数与形的对应、规律探索","lv":"A 找规律；B 用图形解释；C 推广到一般","les":[]},{"n":"总复习","w":2.5,"pts":"分数、比、圆、百分数","lv":"A 计算；B 应用；C 闯关","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（十一）","w":2,"pts":"字词积累、书写","lv":"A 认读；B 辨析；C 运用","les":[]},{"n":"阅读（课文 1~8 单元）","w":8,"pts":"触摸自然/革命岁月/小说/说明文/鲁迅/艺术","lv":"A 读通；B 体会人物；C 学习表达","les":[]},{"n":"习作","w":3,"pts":"变形记、点面结合写活动、学写倡议书","lv":"A 写完整；B 有详略；C 有观点","les":[]},{"n":"口语交际","w":1.5,"pts":"演讲、意见不同怎么办","lv":"A 说清楚；B 有说服力；C 应对分歧","les":[]},{"n":"快乐读书吧","w":1,"pts":"笑与泪，经历与成长（小说）","lv":"A 读小说；B 分析人物；C 写读后感","les":[125]},{"n":"期末复习","w":2.5,"pts":"字词、阅读、习作","lv":"A 基础；B 阅读；C 习作","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 How can I get there / Ways to go to school","w":3,"pts":"问路指路、交通方式","lv":"A 问路；B 指路；C 说明出行方式","les":[]},{"n":"Unit 3~4 My weekend plan / I have a pen pal","w":3,"pts":"将来时 be going to、爱好","lv":"A 说计划；B 描述爱好；C 写信","les":[127]},{"n":"Unit 5~6 What does he do / How do you feel","w":3,"pts":"职业、情绪","lv":"A 说职业；B 描述情绪；C 问答","les":[]},{"n":"自然拼读与语音","w":2,"pts":"字母组合发音、Magic E","lv":"A 认读；B 拼读新词；C 见词能读","les":[6]},{"n":"期末复习","w":2,"pts":"问路、计划、职业","lv":"A 词汇；B 句型；C 对话","les":[]}]},{"s":"科学","units":[{"n":"能量","w":4,"pts":"各种能量形式、能量转化","lv":"A 说出形式；B 举例转化；C 设计装置","les":[15]},{"n":"简单机械","w":3,"pts":"杠杆、滑轮、斜面","lv":"A 说出类型；B 找支点；C 解释省力","les":[]},{"n":"工具与技术的发展","w":2,"pts":"工具演变、科技史","lv":"A 说出工具；B 比较优劣；C 展望","les":[]},{"n":"期末复习","w":3,"pts":"能量、机械、技术","lv":"A 回顾；B 实验；C 汇报","les":[]}]}]},{"stage":"小学","grade":"六年级","sem":"下","focus":"小学总复习阶段：负数与比例是初中衔接点，圆柱圆锥、行程与工程是应用题收口。","subjects":[{"s":"数学","units":[{"n":"负数","w":1.5,"pts":"负数的意义、数轴、比较大小","lv":"A 认负数；B 数轴表示；C 解释相反意义的量","les":[]},{"n":"百分数（二）","w":2.5,"pts":"折扣、成数、税率、利率","lv":"A 理解折扣；B 计算；C 解决生活问题","les":[35]},{"n":"圆柱与圆锥","w":3,"pts":"圆柱表面积、圆柱圆锥体积","lv":"A 记公式；B 计算；C 解决容器问题","les":[25,37]},{"n":"比例","w":2.5,"pts":"比例的意义与性质、正反比例、比例尺、用比例解行程","lv":"A 判断比例；B 解比例；C 用比例解行程/相遇问题","les":[39]},{"n":"数学广角——鸽巢问题","w":1,"pts":"抽屉原理","lv":"A 说出结论；B 用最不利原则；C 证明","les":[]},{"n":"整理和复习：数与代数","w":2.5,"pts":"整数小数分数百分数、四则运算、式与方程","lv":"A 计算过关；B 综合应用；C 讲清算理","les":[]},{"n":"整理和复习：图形与几何","w":2,"pts":"平面图形、立体图形、测量","lv":"A 公式；B 计算；C 组合图形","les":[]},{"n":"整理和复习：统计与概率、数学思考","w":2,"pts":"统计图、可能性、找规律","lv":"A 读图；B 求可能；C 推理","les":[41]},{"n":"小升初衔接","w":2.5,"pts":"有理数初识、字母表示数、方程思想","lv":"A 了解；B 尝试；C 衔接初中","les":[]}]},{"s":"语文","units":[{"n":"识字与写字（十二）","w":1.5,"pts":"字词总复习、书写规范","lv":"A 认读；B 辨析；C 运用","les":[]},{"n":"阅读（课文 1~6 单元）","w":6,"pts":"民风民俗/外国名篇/真情实感/科学精神/难忘小学生活","lv":"A 读通；B 体会情感；C 学习写法","les":[]},{"n":"习作","w":3,"pts":"家乡的风俗、写作品梗概、心愿","lv":"A 写完整；B 有详略；C 有真情","les":[]},{"n":"口语交际","w":1.5,"pts":"即兴发言、辩论","lv":"A 敢说；B 有观点；C 有理有据","les":[]},{"n":"古诗词与积累","w":2,"pts":"小学必背古诗词、日积月累","lv":"A 背诵；B 默写；C 说出诗意","les":[124]},{"n":"小升初总复习","w":4,"pts":"字词句、阅读、习作、综合性学习","lv":"A 基础过关；B 阅读答题规范；C 习作升格","les":[]}]},{"s":"英语","units":[{"n":"Unit 1~2 How tall are you / Last weekend","w":3,"pts":"比较级、一般过去时","lv":"A 比较；B 说过去；C 描述经历","les":[94,126]},{"n":"Unit 3~4 Where did you go / Then and now","w":3,"pts":"过去时综合、今昔对比","lv":"A 说过去；B 对比；C 写短文","les":[126]},{"n":"毕业复习：语音与词汇","w":2,"pts":"音标、词汇归类","lv":"A 拼读；B 归类；C 运用","les":[6]},{"n":"毕业复习：句型与时态","w":3,"pts":"四大时态、常用句型","lv":"A 辨认；B 变形；C 综合运用","les":[199]}]},{"s":"科学","units":[{"n":"物质的变化","w":4,"pts":"物理变化与化学变化、控制变量","lv":"A 区分；B 举例；C 设计实验","les":[]},{"n":"宇宙","w":3,"pts":"太阳系、星座、航天","lv":"A 说出组成；B 模型；C 查阅资料","les":[]},{"n":"小学科学总复习","w":3,"pts":"生命/物质/地球宇宙/技术工程","lv":"A 回顾；B 综合；C 汇报","les":[]}]}]},{"stage":"初中","grade":"七年级","sem":"上","focus":"小升初衔接期：有理数与方程是代数地基，几何图形初步建立“图形语言”，生物首次系统学习科学探究。","subjects":[{"s":"数学","units":[{"n":"第一章 有理数","w":3,"pts":"正负数、数轴、相反数、绝对值、有理数加减乘除乘方、科学记数法","lv":"A 概念与符号；B 混合运算；C 数轴动点问题","les":[]},{"n":"第二章 整式的加减","w":2.5,"pts":"单项式多项式、同类项、去括号、整式加减","lv":"A 认系数次数；B 合并同类项；C 化简求值","les":[]},{"n":"第三章 一元一次方程","w":4,"pts":"方程与等式性质、移项、去括号去分母、列方程解应用题","lv":"A 移项变号；B 解方程；C 行程/工程/配套问题","les":[69]},{"n":"第四章 几何图形初步","w":3,"pts":"立体图形与平面图形、直线射线线段、角的度量与比较、余角补角","lv":"A 认图；B 线段与角计算；C 推理说理","les":[]},{"n":"期中复习与测验","w":1.5,"pts":"有理数、整式、方程综合","lv":"A 基础题；B 中档题；C 压轴题尝试","les":[]},{"n":"期末复习","w":3,"pts":"四章综合、易错题归因","lv":"A 计算过关；B 应用题；C 综合卷","les":[]}]},{"s":"语文","units":[{"n":"第一~二单元（四季·亲情）","w":3.5,"pts":"写景散文、朗读设计、比喻与拟人","lv":"A 读准字音；B 赏析修辞；C 仿写景物片段","les":[65]},{"n":"第三~四单元（学习·人生）","w":4,"pts":"记叙文六要素、人物形象、默读与圈点","lv":"A 概括事件；B 分析人物；C 写人记事","les":[121]},{"n":"第五~六单元（动物·想象）","w":4,"pts":"说明性文章、童话寓言、联想与想象","lv":"A 读懂内容；B 说出写法；C 续写故事","les":[]},{"n":"名著阅读《朝花夕拾》","w":1.5,"pts":"篇目梳理、人物与主题","lv":"A 读篇目；B 说人物；C 写读书笔记","les":[125]},{"n":"写作与综合性学习","w":3,"pts":"学会记事、写人要抓住特点、有朋自远方来","lv":"A 写完整；B 有细节；C 有中心","les":[]},{"n":"文言与古诗","w":2,"pts":"《世说新语》《论语》十二章、《天净沙·秋思》","lv":"A 读准节奏；B 说出大意；C 体会意象与情感","les":[67,79]},{"n":"期末复习","w":2,"pts":"字词、阅读、文言、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Starter Units 1~3","w":2,"pts":"字母与音标、问候、物品与颜色","lv":"A 认读；B 简单问答；C 自我介绍","les":[]},{"n":"Units 1~3（My name's Gina 等）","w":4,"pts":"be 动词、人称代词、名词所有格","lv":"A be 动词；B 介绍他人；C 问答","les":[]},{"n":"Units 4~6（Is this your pencil 等）","w":4,"pts":"方位介词、一般疑问句、名词复数","lv":"A 用介词；B 问句与答；C 描述房间","les":[14]},{"n":"Units 7~9（How much 等）","w":4,"pts":"购物、日期、学科与喜好","lv":"A 问价格；B 说日期；C 谈喜好","les":[]},{"n":"期末复习","w":3,"pts":"词汇、句型、语篇","lv":"A 词汇过关；B 句型运用；C 短文写作","les":[]}]},{"s":"生物","units":[{"n":"第一单元 生物和生物圈","w":3,"pts":"生物的特征、调查、生态系统组成、食物链与食物网","lv":"A 说特征；B 写食物链；C 分析生态平衡","les":[86]},{"n":"第二单元 生物体的结构层次","w":3.5,"pts":"显微镜使用、细胞结构、细胞分裂分化、组织器官系统","lv":"A 认结构；B 画细胞图；C 比较动植物细胞","les":[78]},{"n":"第三单元 生物圈中的绿色植物","w":6,"pts":"种子萌发、根茎叶结构、光合作用与呼吸作用、蒸腾作用","lv":"A 说过程；B 写反应式；C 解释增产措施","les":[64]},{"n":"实验与探究专题","w":2,"pts":"对照实验、变量控制、显微镜操作","lv":"A 会操作；B 设计对照；C 分析数据","les":[]},{"n":"期末复习","w":2.5,"pts":"三单元综合","lv":"A 概念；B 识图；C 探究题","les":[]}]}]},{"stage":"初中","grade":"七年级","sem":"下","focus":"几何证明起步（平行线性质与判定），方程组与不等式形成“消元、化归”思想；生物转向人体。","subjects":[{"s":"数学","units":[{"n":"第五章 相交线与平行线","w":3,"pts":"对顶角、垂线、平行线判定与性质、命题与平移","lv":"A 认角；B 判定与性质；C 写推理过程","les":[]},{"n":"第六章 实数","w":2.5,"pts":"平方根、立方根、无理数、实数运算","lv":"A 求平方根；B 估算；C 实数比较大小","les":[]},{"n":"第七章 平面直角坐标系","w":2.5,"pts":"有序数对、坐标系、坐标表示平移","lv":"A 写坐标；B 描点连线；C 图形平移坐标变化","les":[114]},{"n":"第八章 二元一次方程组","w":3,"pts":"代入消元、加减消元、实际应用","lv":"A 用代入法；B 用加减法；C 列方程组解应用","les":[81]},{"n":"第九章 不等式与不等式组","w":3,"pts":"不等式性质、解集与数轴、实际应用","lv":"A 解不等式；B 数轴表示；C 方案选择问题","les":[87]},{"n":"第十章 数据的收集、整理与描述","w":2,"pts":"全面调查与抽样、直方图","lv":"A 读图；B 画直方图；C 用样本估计总体","les":[]},{"n":"期中、期末复习","w":2.5,"pts":"几何与代数综合","lv":"A 基础；B 中档；C 综合","les":[]}]},{"s":"语文","units":[{"n":"第一~三单元（杰出人物·家国情怀·凡人小事）","w":5,"pts":"写人记事、细节描写、抒情方式","lv":"A 概括；B 品细节；C 写人","les":[]},{"n":"第四~六单元（修身正己·哲理之思·科幻探险）","w":5,"pts":"议论性文章、托物言志、快速阅读","lv":"A 读懂观点；B 找论据；C 写短评","les":[]},{"n":"名著阅读《骆驼祥子》《海底两万里》","w":2,"pts":"人物命运、情节梳理","lv":"A 读原著；B 说人物；C 写专题小论文","les":[125]},{"n":"文言文与古诗","w":3,"pts":"《孙权劝学》《木兰诗》《望岳》等","lv":"A 读准；B 译句；C 默写与赏析","les":[124,79]},{"n":"写作与综合性学习","w":3,"pts":"写出人物精神、学习抒情、天下国家","lv":"A 完整；B 有细节；C 有立意","les":[]},{"n":"期末复习","w":2,"pts":"字词、阅读、文言、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Units 1~4","w":5,"pts":"情态动词 can、时间表达、交通方式、祈使句","lv":"A 用 can；B 说时间；C 谈规则","les":[51]},{"n":"Units 5~8","w":5,"pts":"现在进行时、天气、There be、问路","lv":"A 用 doing；B 描述天气；C 指路","les":[28,68]},{"n":"Units 9~12","w":5,"pts":"外貌描述、点餐、一般过去时","lv":"A 描述外貌；B 点餐；C 说过去的事","les":[126]},{"n":"期末复习","w":3,"pts":"词汇、时态、语篇","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"生物","units":[{"n":"第四单元 人的由来","w":2,"pts":"生殖系统、受精与胚胎发育、青春期","lv":"A 说过程；B 识图；C 健康生活","les":[]},{"n":"人体的营养","w":2.5,"pts":"营养物质、消化系统、消化与吸收","lv":"A 说器官；B 描述消化过程；C 设计食谱","les":[93]},{"n":"人体的呼吸","w":2.5,"pts":"呼吸系统、肺通气、气体交换","lv":"A 说结构；B 说过程；C 解释溺水/煤气中毒","les":[117]},{"n":"人体内物质的运输","w":3,"pts":"血液、血管、心脏、体循环与肺循环","lv":"A 认结构；B 说循环路径；C 分析失血与输血","les":[118]},{"n":"人体内废物的排出","w":2,"pts":"泌尿系统、尿的形成","lv":"A 说结构；B 说滤过重吸收；C 解释肾病","les":[]},{"n":"人体生命活动的调节","w":2.5,"pts":"神经系统、反射弧、激素调节","lv":"A 说组成；B 写反射弧；C 分析调节异常","les":[119]},{"n":"人类活动对生物圈的影响","w":1.5,"pts":"环境污染、保护生物圈","lv":"A 举例；B 分析原因；C 提方案","les":[]},{"n":"期末复习","w":2,"pts":"人体各系统综合","lv":"A 概念；B 识图；C 综合题","les":[]}]}]},{"stage":"初中","grade":"八年级","sem":"上","focus":"物理开科（声光热力入门）；几何进入全等与轴对称的证明训练；整式乘法与因式分解是代数关键。","subjects":[{"s":"数学","units":[{"n":"第十一章 三角形","w":3,"pts":"三边关系、内角和、外角、多边形内角和","lv":"A 求角；B 证明；C 分类讨论","les":[]},{"n":"第十二章 全等三角形","w":4,"pts":"全等判定（SSS/SAS/ASA/AAS/HL）、角平分线","lv":"A 找对应；B 选判定；C 构造全等","les":[82]},{"n":"第十三章 轴对称","w":3,"pts":"轴对称性质、等腰三角形、垂直平分线、尺规作图","lv":"A 画对称点；B 用性质；C 尺规作图说理","les":[116]},{"n":"第十四章 整式的乘法与因式分解","w":4.5,"pts":"幂的运算、乘法公式、提公因式、公式法、十字相乘","lv":"A 用法则；B 因式分解；C 综合化简","les":[109,134]},{"n":"第十五章 分式","w":3,"pts":"分式性质、约分通分、分式方程、增根","lv":"A 化简；B 解方程；C 检验与应用","les":[]},{"n":"期中、期末复习","w":2.5,"pts":"几何证明与代数运算","lv":"A 基础；B 中档；C 综合","les":[]}]},{"s":"物理","units":[{"n":"第一章 机械运动","w":2.5,"pts":"长度时间测量、参照物、速度、平均速度","lv":"A 读数；B 算速度；C 测平均速度","les":[]},{"n":"第二章 声现象","w":2.5,"pts":"声音的产生与传播、音调响度音色、噪声控制","lv":"A 说条件；B 辨三要素；C 解释现象","les":[95]},{"n":"第三章 物态变化","w":3,"pts":"温度计、熔化凝固、汽化液化、升华凝华","lv":"A 认变化；B 读图像；C 解释生活现象","les":[]},{"n":"第四章 光现象","w":3,"pts":"光的直线传播、反射定律、平面镜成像、折射","lv":"A 画光路；B 用定律；C 作图与计算","les":[61,83]},{"n":"第五章 透镜及其应用","w":3,"pts":"凸透镜成像规律、眼睛与眼镜、显微镜望远镜","lv":"A 说规律；B 判断成像；C 解释应用","les":[71]},{"n":"第六章 质量与密度","w":2.5,"pts":"质量、密度、测量密度、密度应用","lv":"A 用天平；B 算密度；C 鉴别物质","les":[84]},{"n":"期末复习","w":2,"pts":"声光热综合","lv":"A 概念；B 实验；C 计算","les":[]}]},{"s":"语文","units":[{"n":"第一~三单元（新闻·传记·山水）","w":5,"pts":"新闻要素、纪实作品、文言山水小品","lv":"A 读通；B 说写法；C 写新闻/赏析","les":[]},{"n":"第四~六单元（散文·说明文·古诗文）","w":5,"pts":"散文情感、说明方法、文言实词","lv":"A 读懂；B 辨析说明方法；C 说明文写作","les":[122]},{"n":"名著阅读《红星照耀中国》《昆虫记》","w":2,"pts":"纪实作品与科普作品读法","lv":"A 读原著；B 做摘录；C 写专题","les":[125]},{"n":"病句与语言运用","w":2,"pts":"成分残缺、搭配不当、语序不当、重复啰嗦","lv":"A 找病；B 修改；C 说明理由","les":[123]},{"n":"写作与综合性学习","w":3,"pts":"学写消息、说明事物要抓住特征、人无信不立","lv":"A 完整；B 有方法；C 有中心","les":[]},{"n":"期末复习","w":3,"pts":"字词、阅读、文言、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Units 1~3","w":4,"pts":"一般过去时、频率副词、比较级","lv":"A 说过去；B 比较；C 描述习惯","les":[126,94]},{"n":"Units 4~6","w":4,"pts":"最高级、动词不定式、将来时 be going to","lv":"A 用最高级；B 说计划；C 写计划","les":[127]},{"n":"Units 7~8","w":3,"pts":"祈使句、可数不可数、How many/much","lv":"A 说数量；B 用祈使句；C 做奶昔/沙拉","les":[]},{"n":"Units 9~10","w":3,"pts":"情态动词 can/must/have to、邀请与应答","lv":"A 用情态；B 邀请；C 写邀请函","les":[129]},{"n":"期末复习","w":3,"pts":"时态、比较、语篇","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"生物","units":[{"n":"第五单元 动物的主要类群","w":3,"pts":"无脊椎动物、脊椎动物各类群特征","lv":"A 分类；B 说特征；C 比较进化关系","les":[]},{"n":"动物的运动和行为","w":2.5,"pts":"运动系统、先天性行为与学习行为、社会行为","lv":"A 说结构；B 区分行为；C 设计实验","les":[]},{"n":"动物在生物圈中的作用","w":1.5,"pts":"生态平衡、促进物质循环、帮助传粉","lv":"A 举例；B 说作用；C 分析影响","les":[86]},{"n":"细菌和真菌","w":2.5,"pts":"形态结构、营养方式、在自然界中的作用、人类利用","lv":"A 说特征；B 培养观察；C 解释发酵","les":[]},{"n":"病毒","w":1,"pts":"结构、增殖、与人类关系","lv":"A 说结构；B 说增殖；C 防病","les":[]},{"n":"生物的多样性及其保护","w":2,"pts":"生物分类、多样性三个层次、保护措施","lv":"A 分类；B 说层次；C 提保护建议","les":[]},{"n":"期末复习","w":3,"pts":"动物、微生物、多样性","lv":"A 概念；B 识图；C 综合","les":[]}]}]},{"stage":"初中","grade":"八年级","sem":"下","focus":"力学正式展开（力—压强—浮力—功与机械）；一次函数与勾股定理是数形结合的核心。","subjects":[{"s":"数学","units":[{"n":"第十六章 二次根式","w":2.5,"pts":"二次根式性质、化简、加减乘除","lv":"A 化简；B 运算；C 最简二次根式","les":[110]},{"n":"第十七章 勾股定理","w":3,"pts":"勾股定理及逆定理、实际应用","lv":"A 用定理；B 逆定理判断；C 最短路径问题","les":[62]},{"n":"第十八章 平行四边形","w":3.5,"pts":"平行四边形、矩形、菱形、正方形、中位线","lv":"A 说性质；B 判定；C 综合证明","les":[]},{"n":"第十九章 一次函数","w":4,"pts":"函数概念、正比例函数、一次函数图像与性质、与方程不等式联系","lv":"A 画图；B 求解析式；C 实际应用（分段计费）","les":[74]},{"n":"第二十章 数据的分析","w":2.5,"pts":"平均数、中位数、众数、方差","lv":"A 求三个量；B 用方差比较；C 选择合适统计量","les":[115]},{"n":"期中、期末复习","w":2.5,"pts":"代数与几何综合","lv":"A 基础；B 中档；C 综合","les":[]}]},{"s":"物理","units":[{"n":"第七章 力","w":2.5,"pts":"力的作用效果、三要素、重力、弹力、摩擦力","lv":"A 画力的示意图；B 测力；C 分析摩擦","les":[96]},{"n":"第八章 运动和力","w":3,"pts":"牛顿第一定律、惯性、二力平衡、摩擦力","lv":"A 说定律；B 判断平衡；C 解释现象","les":[90]},{"n":"第九章 压强","w":2.5,"pts":"压强、液体压强、大气压强、流体压强","lv":"A 算压强；B 用公式；C 解释现象","les":[76]},{"n":"第十章 浮力","w":3,"pts":"浮力、阿基米德原理、浮沉条件、应用","lv":"A 算浮力；B 判断浮沉；C 综合计算","les":[76]},{"n":"第十一章 功和机械能","w":3,"pts":"功、功率、动能势能、机械能转化","lv":"A 算功；B 算功率；C 分析能量转化","les":[97,98]},{"n":"第十二章 简单机械","w":3,"pts":"杠杆、滑轮、机械效率","lv":"A 找力臂；B 用平衡条件；C 算机械效率","les":[72]},{"n":"期末复习","w":2,"pts":"力学综合","lv":"A 概念；B 实验；C 计算","les":[]}]},{"s":"语文","units":[{"n":"第一~三单元（民俗·科学·古文）","w":5,"pts":"说明顺序、科学精神、文言文《桃花源记》等","lv":"A 读通；B 说方法；C 写说明文","les":[122]},{"n":"第四~六单元（演讲·游记·文言）","w":5,"pts":"演讲词特点、游记写法、文言实词虚词","lv":"A 读懂；B 赏析；C 写演讲稿","les":[79]},{"n":"名著阅读《钢铁是怎样炼成的》","w":2,"pts":"人物成长、主题探究","lv":"A 读原著；B 说情节；C 写读后感","les":[125]},{"n":"写作与综合性学习","w":3,"pts":"学写读后感、撰写演讲稿、以和为贵","lv":"A 完整；B 有观点；C 有感染力","les":[]},{"n":"古诗文积累","w":2,"pts":"《诗经》二首、《马说》等","lv":"A 背诵；B 译句；C 赏析","les":[124]},{"n":"期末复习","w":3,"pts":"字词、阅读、文言、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Units 1~2","w":3,"pts":"一般将来时、过去进行时","lv":"A 说将来；B 说过去进行；C 讲故事","les":[127,128]},{"n":"Units 3~4","w":3,"pts":"could 委婉请求、比较级复习","lv":"A 提请求；B 比较；C 问答","les":[94]},{"n":"Units 5~6","w":3,"pts":"过去进行时、现在完成时初识","lv":"A 用 was doing；B 说经历；C 写故事","les":[128]},{"n":"Units 7~8","w":3,"pts":"现在完成时、条件状语从句","lv":"A 用 have done；B 说经历；C 写游记","les":[66]},{"n":"Units 9~10","w":3,"pts":"现在完成时持续用法、反意疑问句","lv":"A 用 for/since；B 问答；C 介绍地方","les":[66]},{"n":"期末复习","w":2,"pts":"时态综合、语篇","lv":"A 词汇；B 语法；C 写作","les":[199]}]},{"s":"生物","units":[{"n":"第七单元 生物的生殖和发育","w":2.5,"pts":"植物的有性/无性生殖、昆虫与两栖类、鸟类","lv":"A 说方式；B 比较发育；C 解释应用","les":[]},{"n":"生物的遗传和变异","w":4.5,"pts":"基因与性状、显隐性、基因传递、人的性别决定、变异","lv":"A 说显隐；B 画遗传图解；C 分析系谱","les":[120]},{"n":"生物的进化","w":2.5,"pts":"生命起源、生物进化历程、自然选择","lv":"A 说历程；B 说证据；C 用自然选择解释","les":[]},{"n":"传染病和免疫","w":2.5,"pts":"传染病三环节、免疫三道防线、计划免疫","lv":"A 说环节；B 说防线；C 分析疫苗原理","les":[]},{"n":"用药和急救","w":1.5,"pts":"安全用药、急救方法","lv":"A 认处方药；B 会急救；C 情境判断","les":[]},{"n":"了解自己 增进健康","w":1.5,"pts":"健康概念、生活方式、心理调节","lv":"A 说标准；B 自评；C 提改进","les":[]},{"n":"期末复习","w":2,"pts":"生殖遗传进化免疫","lv":"A 概念；B 识图；C 综合","les":[]}]}]},{"stage":"初中","grade":"九年级","sem":"上","focus":"中考前的“硬骨头”学期：二次函数与圆决定数学上限；电学（欧姆定律、电功率）是物理最大板块；化学方程式与碳、燃料收口。","subjects":[{"s":"数学","units":[{"n":"第二十一章 一元二次方程","w":4,"pts":"直接开方、配方、公式法、因式分解、根与系数","lv":"A 选方法；B 解方程；C 增长率/面积问题","les":[111]},{"n":"第二十二章 二次函数","w":4.5,"pts":"图像与性质、平移、与一元二次方程关系、实际最值","lv":"A 画图；B 求顶点；C 最大利润问题","les":[112]},{"n":"第二十三章 旋转","w":2.5,"pts":"旋转性质、中心对称、图案设计","lv":"A 画旋转图；B 用性质；C 坐标法","les":[]},{"n":"第二十四章 圆","w":4.5,"pts":"圆的性质、垂径定理、圆周角、切线、弧长扇形","lv":"A 说定理；B 证明切线；C 综合计算","les":[89,113]},{"n":"第二十五章 概率初步","w":2,"pts":"随机事件、概率、列表与树状图","lv":"A 求简单概率；B 用树状图；C 游戏公平性","les":[]},{"n":"期中、期末复习","w":2.5,"pts":"二次函数与圆","lv":"A 基础；B 中档；C 压轴","les":[]}]},{"s":"物理","units":[{"n":"第十三章 内能","w":2,"pts":"分子热运动、内能、比热容","lv":"A 说概念；B 算热量；C 解释现象","les":[]},{"n":"第十四章 内能的利用","w":2,"pts":"热机、热值、能量守恒","lv":"A 说冲程；B 算效率；C 能量分析","les":[99]},{"n":"第十五章 电流和电路","w":2.5,"pts":"电荷、电路组成、串联并联、电流测量","lv":"A 连电路；B 读电流表；C 设计电路","les":[70,91]},{"n":"第十六章 电压 电阻","w":2,"pts":"电压、电阻、变阻器","lv":"A 读电压表；B 用滑动变阻器；C 分析电路","les":[]},{"n":"第十七章 欧姆定律","w":3,"pts":"电流与电压电阻关系、欧姆定律、伏安法测电阻","lv":"A 用公式；B 算电路；C 动态电路分析","les":[135]},{"n":"第十八章 电功率","w":3,"pts":"电功、电功率、测量小灯泡功率、焦耳定律","lv":"A 算功率；B 测功率；C 多挡位电器","les":[100]},{"n":"期末复习","w":2,"pts":"电学综合","lv":"A 概念；B 计算；C 实验","les":[]}]},{"s":"化学","units":[{"n":"第一单元 走进化学世界","w":2,"pts":"物质变化与性质、实验基本操作","lv":"A 辨变化；B 规范操作；C 设计实验","les":[108]},{"n":"第二单元 我们周围的空气","w":2.5,"pts":"空气成分、氧气性质与制取","lv":"A 说组成；B 写反应；C 制取与检验","les":[105]},{"n":"第三单元 物质构成的奥秘","w":3,"pts":"分子原子、离子、元素、化学式与化合价","lv":"A 说构成；B 写化学式；C 算相对分子质量","les":[77,136,103]},{"n":"第四单元 自然界的水","w":2.5,"pts":"水的组成、净化、化学式与化合价应用","lv":"A 说净化；B 写式；C 计算","les":[107]},{"n":"第五单元 化学方程式","w":3,"pts":"质量守恒、化学方程式书写、配平、计算","lv":"A 配平；B 写方程式；C 计算","les":[63,73,106]},{"n":"第六单元 碳和碳的氧化物","w":2.5,"pts":"碳单质、二氧化碳制取与性质、一氧化碳","lv":"A 说性质；B 写反应；C 实验设计","les":[]},{"n":"第七单元 燃料及其利用","w":2,"pts":"燃烧条件、灭火原理、燃料与能源","lv":"A 说条件；B 说灭火；C 能源评价","les":[85]},{"n":"期中、期末复习","w":2.5,"pts":"化学用语与方程式","lv":"A 基础；B 计算；C 实验","les":[]}]},{"s":"语文","units":[{"n":"第一~三单元（诗歌·议论·文言）","w":5,"pts":"诗歌意象、议论文三要素、文言文《岳阳楼记》等","lv":"A 读通；B 找论点论据；C 写短评","les":[]},{"n":"第四~六单元（小说·名著·文言）","w":5,"pts":"小说人物环境情节、文言虚词、古诗词","lv":"A 读懂；B 分析人物；C 赏析语言","les":[141,194]},{"n":"名著阅读《水浒传》","w":2,"pts":"人物群像、情节梳理、主题","lv":"A 读原著；B 说人物；C 写专题","les":[125]},{"n":"议论文写作","w":2,"pts":"论点明确、论据充分、论证方法","lv":"A 结构完整；B 用三种论证；C 有思辨","les":[143]},{"n":"期末复习","w":4,"pts":"字词、阅读、文言、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Units 1~3","w":4,"pts":"现在完成时、宾语从句、被动语态","lv":"A 用完成时；B 从句语序；C 被动转换","les":[66,130,80]},{"n":"Units 4~6","w":4,"pts":"used to、被动语态、情态动词表推测","lv":"A 说过去习惯；B 用被动；C 推测","les":[80]},{"n":"Units 7~8","w":3,"pts":"定语从句、被动语态综合","lv":"A 认关系词；B 合并句子；C 写作","les":[131]},{"n":"Units 9~10","w":3,"pts":"定语从句、be supposed to","lv":"A 用 that/which/who；B 表达习俗；C 介绍文化","les":[131]},{"n":"期末复习","w":2,"pts":"从句与被动","lv":"A 词汇；B 语法；C 写作","les":[]}]}]},{"stage":"初中","grade":"九年级","sem":"下","focus":"新课收尾 + 中考总复习：反比例、相似、锐角三角函数是最后三块；理化合卷训练与实验探究是提分点。","subjects":[{"s":"数学","units":[{"n":"第二十六章 反比例函数","w":3,"pts":"反比例函数图像与性质、k 的几何意义、实际应用","lv":"A 画图；B 求解析式；C 面积问题","les":[75]},{"n":"第二十七章 相似","w":4,"pts":"相似判定与性质、位似、相似三角形应用","lv":"A 找对应；B 用性质；C 测量高度","les":[88]},{"n":"第二十八章 锐角三角函数","w":3,"pts":"正弦余弦正切、特殊角、解直角三角形","lv":"A 记比值；B 解直角三角形；C 仰角俯角","les":[]},{"n":"第二十九章 投影与视图","w":2,"pts":"投影、三视图","lv":"A 画三视图；B 由视图还原；C 计算","les":[]},{"n":"中考一轮复习（数与式、方程、函数）","w":3,"pts":"计算、方程、函数综合","lv":"A 基础题；B 中档；C 压轴","les":[]},{"n":"中考二轮复习（几何、统计概率）","w":2.5,"pts":"三角形四边形圆、统计概率","lv":"A 证明；B 计算；C 综合","les":[]},{"n":"模拟与查漏补缺","w":2.5,"pts":"真题演练、错题回炉","lv":"A 保底分；B 提分点；C 时间分配","les":[]}]},{"s":"物理","units":[{"n":"第十九章 生活用电","w":2,"pts":"家庭电路、安全用电、短路与过载","lv":"A 认电路；B 说安全；C 排查故障","les":[101]},{"n":"第二十章 电与磁","w":2.5,"pts":"磁场、电流磁效应、电动机与发电机","lv":"A 说现象；B 判方向；C 解释原理","les":[102]},{"n":"第二十一章 信息的传递 / 第二十二章 能源","w":1.5,"pts":"电磁波、能源分类与可持续","lv":"A 说常识；B 分类；C 评价","les":[]},{"n":"中考一轮：力学专题","w":4,"pts":"运动力、压强浮力、功和机械能","lv":"A 概念；B 计算；C 综合","les":[76,97]},{"n":"中考二轮：电学专题","w":3.5,"pts":"欧姆定律、电功率、电与磁","lv":"A 计算；B 实验；C 多挡位","les":[135,100]},{"n":"中考三轮：实验与模拟","w":4.5,"pts":"必做实验 20 个、真题演练","lv":"A 会操作；B 会分析；C 创新实验","les":[]}]},{"s":"化学","units":[{"n":"第八单元 金属和金属材料","w":2.5,"pts":"金属性质、金属活动性顺序、金属资源保护","lv":"A 说性质；B 用顺序；C 设计实验","les":[132]},{"n":"第九单元 溶液","w":3,"pts":"溶解度、溶质质量分数、配制溶液","lv":"A 读曲线；B 算分数；C 配制操作","les":[92,107]},{"n":"第十单元 酸和碱","w":3,"pts":"酸碱性质、中和反应、pH","lv":"A 说性质；B 写反应；C 探究中和","les":[133,104]},{"n":"第十一单元 盐 化肥","w":2.5,"pts":"盐的性质、复分解反应、化学肥料","lv":"A 说性质；B 判断反应；C 鉴别物质","les":[104]},{"n":"第十二单元 化学与生活","w":1.5,"pts":"营养素、有机高分子、环境","lv":"A 说常识；B 分类；C 评价","les":[]},{"n":"中考一轮：基本概念与化学用语","w":2.5,"pts":"物质分类、化学式、方程式","lv":"A 书写；B 配平；C 计算","les":[73,106]},{"n":"中考二轮：实验探究与计算","w":3.5,"pts":"气体制备、探究实验、综合计算","lv":"A 装置；B 方案；C 探究设计","les":[187,105]}]},{"s":"语文","units":[{"n":"第一~三单元（诗歌·小说·文言）","w":4,"pts":"现代诗歌、小说人物、文言文","lv":"A 读通；B 赏析；C 比较阅读","les":[194]},{"n":"名著阅读与积累","w":1.5,"pts":"四部名著重点情节与人物","lv":"A 记情节；B 说人物；C 写专题","les":[125]},{"n":"中考一轮：字词句与古诗文","w":3,"pts":"字音字形、病句、默写、文言实词","lv":"A 默写；B 译句；C 比较","les":[193,124]},{"n":"中考二轮：现代文阅读","w":3,"pts":"记叙文、说明文、议论文答题规范","lv":"A 找原文；B 套公式；C 精准表达","les":[195]},{"n":"中考三轮：作文与模拟","w":3.5,"pts":"审题立意、结构升格、真题演练","lv":"A 不跑题；B 结构清；C 有亮点","les":[196]}]},{"s":"英语","units":[{"n":"Units 11~12","w":3,"pts":"宾语从句、过去完成时","lv":"A 从句语序；B 用过去完成；C 写经历","les":[130,144]},{"n":"Units 13~14","w":2.5,"pts":"现在完成时、比较级最高级复习","lv":"A 用完成时；B 比较；C 写作","les":[]},{"n":"中考一轮：语法专题","w":3,"pts":"时态、从句、非谓语、主谓一致","lv":"A 辨时态；B 改错；C 综合填空","les":[199,200]},{"n":"中考二轮：阅读与完形","w":3,"pts":"细节题、主旨题、词义猜测","lv":"A 定位；B 排除；C 提速","les":[]},{"n":"中考三轮：写作与模拟","w":3.5,"pts":"话题作文、书信通知、真题演练","lv":"A 要点全；B 句式多；C 有亮点","les":[]}]}]},{"stage":"高中","grade":"高一","sem":"上","focus":"初高衔接：集合与函数语言重建，三角函数是第一个大坎；物理从“现象”转向“模型与矢量”。","subjects":[{"s":"数学","units":[{"n":"第一章 集合与常用逻辑用语","w":2,"pts":"集合运算、充分必要条件、量词","lv":"A 集合运算；B 判断充要；C 命题否定","les":[]},{"n":"第二章 一元二次函数、方程和不等式","w":2.5,"pts":"不等式性质、基本不等式、一元二次不等式","lv":"A 解不等式；B 用基本不等式；C 恒成立问题","les":[145]},{"n":"第三章 函数的概念与性质","w":3.5,"pts":"函数概念、单调性奇偶性、幂函数、零点","lv":"A 求定义域；B 判断性质；C 图像变换","les":[]},{"n":"第四章 指数函数与对数函数","w":3.5,"pts":"指数对数运算、图像性质、函数模型","lv":"A 运算；B 比较大小；C 建模应用","les":[]},{"n":"第五章 三角函数","w":4.5,"pts":"弧度制、三角函数定义、诱导公式、图像与性质、图像变换","lv":"A 求值；B 用诱导公式；C 图像变换与最值","les":[138,156,163]},{"n":"期中、期末复习","w":2,"pts":"函数与三角综合","lv":"A 基础；B 中档；C 压轴","les":[]}]},{"s":"语文","units":[{"n":"现代诗歌与小说单元","w":4,"pts":"意象与语言、小说人物与情节、朗读设计","lv":"A 读懂；B 赏析手法；C 写文学短评","les":[194]},{"n":"古代诗文单元","w":4,"pts":"《劝学》《师说》《赤壁赋》、古诗词诵读","lv":"A 读准节奏；B 译句；C 鉴赏情感","les":[193,141,169]},{"n":"思辨性阅读与表达","w":4,"pts":"论述类文本、论点论据、逻辑推断","lv":"A 找观点；B 分析论证；C 写驳论","les":[]},{"n":"整本书阅读《乡土中国》","w":3,"pts":"概念梳理、章节提要、学术著作读法","lv":"A 通读；B 做批注；C 写读书报告","les":[]},{"n":"写作与梳理探究","w":3,"pts":"记叙文升格、议论性文章入门","lv":"A 结构完整；B 论据充分；C 有思辨","les":[]},{"n":"期末复习","w":2,"pts":"文言、诗歌、现代文、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"Welcome Unit + Unit 1~2","w":4,"pts":"高中衔接、定语从句初识、学习策略","lv":"A 词汇；B 句型；C 语篇","les":[]},{"n":"Unit 3~5","w":5,"pts":"定语从句、现在完成进行时、语篇结构","lv":"A 用从句；B 说经历；C 写介绍","les":[]},{"n":"语法专题：时态与从句","w":4,"pts":"时态体系、名词性从句、宾语从句","lv":"A 辨时态；B 用从句；C 综合填空","les":[161,199]},{"n":"写作与听说","w":4,"pts":"建议信、读后续写入门、听力策略","lv":"A 要点全；B 句式多；C 有细节","les":[]},{"n":"期末复习","w":2,"pts":"语法、阅读、写作","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"物理","units":[{"n":"第一章 运动的描述","w":2,"pts":"质点参考系、位移速度、加速度、v-t 图像","lv":"A 说概念；B 读图像；C 用加速度分析","les":[]},{"n":"第二章 匀变速直线运动","w":4,"pts":"匀变速公式、自由落体、实验测加速度","lv":"A 用公式；B 解多过程；C 图像法","les":[]},{"n":"第三章 相互作用——力","w":4,"pts":"重力弹力摩擦力、力的合成分解、共点力平衡","lv":"A 画受力图；B 正交分解；C 动态平衡","les":[146]},{"n":"第四章 运动和力的关系","w":4,"pts":"牛顿三定律、超重失重、连接体","lv":"A 用牛二；B 整体隔离；C 传送带/板块","les":[]},{"n":"实验与期末复习","w":3,"pts":"打点计时器、纸带处理、综合","lv":"A 操作；B 数据处理；C 误差分析","les":[]}]},{"s":"化学","units":[{"n":"第一章 物质及其变化","w":3,"pts":"物质分类、离子反应、氧化还原反应","lv":"A 分类；B 写离子方程式；C 配平与电子转移","les":[147]},{"n":"第二章 海水中的重要元素——钠和氯","w":3,"pts":"钠及其化合物、氯气、物质的量","lv":"A 说性质；B 写反应；C 物质的量计算","les":[152]},{"n":"第三章 铁 金属材料","w":3,"pts":"铁及其化合物、金属材料、铝","lv":"A 说性质；B 写反应；C 转化关系","les":[]},{"n":"第四章 物质结构 元素周期律","w":3.5,"pts":"原子结构、元素周期表与周期律、化学键","lv":"A 说结构；B 用周期律；C 推断元素","les":[166,185]},{"n":"实验与期末复习","w":2.5,"pts":"离子检验、配制溶液、综合","lv":"A 操作；B 方案；C 探究","les":[]}]},{"s":"生物","units":[{"n":"第一章 走近细胞","w":2,"pts":"细胞学说、原核与真核、显微镜","lv":"A 说区别；B 用显微镜；C 观察比较","les":[]},{"n":"第二章 组成细胞的分子","w":3,"pts":"水与无机盐、糖类脂质、蛋白质、核酸","lv":"A 说功能；B 结构；C 实验鉴定","les":[]},{"n":"第三章 细胞的基本结构","w":3,"pts":"细胞膜、细胞器、细胞核","lv":"A 说结构；B 说功能；C 分泌蛋白路径","les":[]},{"n":"第四章 细胞的物质输入和输出","w":2.5,"pts":"被动运输、主动运输、胞吞胞吐","lv":"A 辨方式；B 说条件；C 影响因素","les":[]},{"n":"第五章 细胞的能量供应和利用","w":4,"pts":"酶与ATP、细胞呼吸、光合作用","lv":"A 写反应式；B 说过程；C 影响因素曲线","les":[160]},{"n":"第六章 细胞的生命历程","w":3,"pts":"有丝分裂、分化、衰老凋亡、癌变","lv":"A 说过程；B 识图；C 比较","les":[]},{"n":"期末复习","w":2,"pts":"分子与细胞综合","lv":"A 概念；B 识图；C 实验","les":[]}]}]},{"stage":"高中","grade":"高一","sem":"下","focus":"必修二：向量与立体几何建立空间想象，遗传定律是生物第一个高区分度板块，非谓语是英语分水岭。","subjects":[{"s":"数学","units":[{"n":"第六章 平面向量及其应用","w":3.5,"pts":"向量运算、坐标表示、数量积、正余弦定理","lv":"A 运算；B 解三角形；C 向量与几何综合","les":[157]},{"n":"第七章 复数","w":2,"pts":"复数概念、四则运算、几何意义","lv":"A 运算；B 求模；C 复平面对应","les":[175]},{"n":"第八章 立体几何初步","w":5,"pts":"空间几何体、点线面位置关系、平行与垂直判定、表面积体积","lv":"A 画图；B 证明；C 体积计算","les":[171]},{"n":"第九章 统计","w":2.5,"pts":"抽样、用样本估计总体、百分位数","lv":"A 读图；B 算数字特征；C 用样本估计","les":[]},{"n":"第十章 概率","w":3,"pts":"随机事件、古典概型、互斥与独立","lv":"A 求概率；B 用公式；C 综合应用","les":[174]},{"n":"期中、期末复习","w":2,"pts":"向量、立体几何、概率统计","lv":"A 基础；B 中档；C 综合","les":[]}]},{"s":"语文","units":[{"n":"古代诗文（诸子与史传）","w":4,"pts":"《谏太宗十思疏》《六国论》《阿房宫赋》","lv":"A 读通；B 译句；C 论证赏析","les":[155]},{"n":"戏剧与小说单元","w":4,"pts":"《雷雨》《哈姆莱特》、人物冲突","lv":"A 读懂；B 分析冲突；C 演读","les":[]},{"n":"实用类与科普文本","w":4,"pts":"说明方法、信息筛选、跨文本比较","lv":"A 筛选；B 整合；C 评价","les":[195]},{"n":"整本书阅读《红楼梦》","w":3,"pts":"人物关系、情节主线、主题","lv":"A 通读；B 说人物；C 写专题","les":[]},{"n":"写作与梳理探究","w":3,"pts":"议论文结构与论证、信息时代的语文生活","lv":"A 结构；B 论证方法；C 有思辨","les":[143,196]},{"n":"期末复习","w":2,"pts":"文言、阅读、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"必修二 Units 1~3","w":4,"pts":"非谓语（-ing/-ed）、定语从句复习、文化话题","lv":"A 认形式；B 用非谓语；C 写作","les":[142,154]},{"n":"必修二 Units 4~5 / 必修三 Units 1~2","w":4,"pts":"被动语态、情态动词、主谓一致","lv":"A 转换；B 用情态；C 改错","les":[200]},{"n":"必修三 Units 3~5","w":4,"pts":"名词性从句、定语从句综合、语篇","lv":"A 辨从句；B 合并句；C 写作","les":[]},{"n":"写作与听说","w":4,"pts":"读后续写、概要写作、听力策略","lv":"A 要点；B 衔接；C 亮点","les":[]},{"n":"期末复习","w":2,"pts":"语法、阅读、写作","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"物理","units":[{"n":"第五章 抛体运动","w":3,"pts":"曲线运动条件、运动的合成分解、平抛运动","lv":"A 分解；B 算时间位移；C 斜面平抛","les":[137]},{"n":"第六章 圆周运动","w":3,"pts":"线速度角速度、向心加速度、向心力","lv":"A 公式；B 分析受力；C 竖直圆/圆锥摆","les":[176]},{"n":"第七章 万有引力与宇宙航行","w":3,"pts":"万有引力定律、卫星运行、宇宙速度","lv":"A 用公式；B 求周期；C 变轨与双星","les":[164]},{"n":"第八章 机械能守恒定律","w":4,"pts":"功、功率、动能定理、机械能守恒","lv":"A 算功；B 用动能定理；C 综合","les":[158]},{"n":"实验与期末复习","w":3,"pts":"平抛/圆周/机械能实验、综合","lv":"A 操作；B 处理数据；C 误差","les":[]}]},{"s":"化学","units":[{"n":"第五章 化工生产中的重要非金属元素","w":3,"pts":"硫及其化合物、氮及其化合物、无机非金属材料","lv":"A 说性质；B 写反应；C 转化与检验","les":[]},{"n":"第六章 化学反应与能量","w":3,"pts":"反应热、原电池、反应速率与限度","lv":"A 说能量变化；B 写电极反应；C 影响因素","les":[159]},{"n":"第七章 有机化合物","w":3,"pts":"甲烷乙烯苯、乙醇乙酸、基本营养物质","lv":"A 说结构；B 写反应；C 官能团辨析","les":[184]},{"n":"第八章 化学与可持续发展","w":2,"pts":"自然资源的利用、环境保护","lv":"A 说常识；B 分析流程；C 评价方案","les":[]},{"n":"实验与期末复习","w":3,"pts":"常见气体制备、综合实验","lv":"A 装置；B 方案；C 探究","les":[]}]},{"s":"生物","units":[{"n":"第一章 遗传因子的发现","w":2.5,"pts":"分离定律、自由组合定律、孟德尔实验方法","lv":"A 说定律；B 写遗传图解；C 概率计算","les":[153,167]},{"n":"第二章 基因和染色体的关系","w":3,"pts":"减数分裂、受精作用、伴性遗传","lv":"A 说过程；B 画图；C 系谱分析","les":[140]},{"n":"第三章 基因的本质","w":2.5,"pts":"DNA 结构、复制、基因是有遗传效应的 DNA 片段","lv":"A 说结构；B 说复制；C 计算","les":[]},{"n":"第四章 基因的表达","w":3,"pts":"转录翻译、中心法则、基因对性状的控制","lv":"A 说过程；B 写中心法则；C 分析异常","les":[188]},{"n":"第五章 基因突变及其他变异","w":2.5,"pts":"突变与重组、染色体变异、人类遗传病","lv":"A 分类；B 说原因；C 优生建议","les":[189]},{"n":"第六章 生物的进化","w":2.5,"pts":"进化理论、种群基因频率、物种形成","lv":"A 说观点；B 算频率；C 解释适应","les":[]},{"n":"期末复习","w":2,"pts":"遗传与进化综合","lv":"A 概念；B 计算；C 综合","les":[]}]}]},{"stage":"高中","grade":"高二","sem":"上","focus":"选科分化后的关键学期：圆锥曲线与数列决定数学上限；电磁感应、化学平衡、稳态调节是各自学科核心。","subjects":[{"s":"数学","units":[{"n":"选择性必修一：空间向量与立体几何","w":3.5,"pts":"空间向量运算、用向量证平行垂直、求角与距离","lv":"A 建系；B 求法向量；C 二面角","les":[]},{"n":"直线和圆的方程","w":3,"pts":"直线方程、两直线位置关系、圆的方程、直线与圆","lv":"A 求方程；B 判位置；C 弦长与切线","les":[]},{"n":"圆锥曲线的方程","w":4,"pts":"椭圆、双曲线、抛物线定义与性质、直线与圆锥曲线","lv":"A 求方程；B 用性质；C 定点定值与弦长","les":[172]},{"n":"选择性必修二：数列","w":4,"pts":"等差数列、等比数列、通项与求和、裂项与错位相减","lv":"A 求通项；B 求和；C 综合证明","les":[150,162,170]},{"n":"导数及其应用","w":4,"pts":"导数概念与运算、单调性与极值、最值、切线","lv":"A 求导；B 判单调；C 恒成立与零点","les":[149]},{"n":"期中、期末复习","w":1.5,"pts":"解析几何与数列导数","lv":"A 基础；B 中档；C 压轴","les":[]}]},{"s":"语文","units":[{"n":"选择性必修上：诸子散文与古诗词","w":4,"pts":"《论语》《老子》选读、唐诗宋词鉴赏","lv":"A 读通；B 译句；C 鉴赏手法与情感","les":[169,194]},{"n":"小说与外国文学","w":4,"pts":"人物塑造、叙事视角、主题探究","lv":"A 读懂；B 分析手法；C 比较阅读","les":[]},{"n":"论述类与实用类文本","w":4,"pts":"论证结构、信息整合、观点评价","lv":"A 筛选；B 分析；C 评价","les":[195]},{"n":"写作：议论文升格","w":4,"pts":"分论点设置、素材运用、语言锤炼","lv":"A 结构；B 论证；C 思辨","les":[143,196]},{"n":"期末复习","w":4,"pts":"文言、诗歌、阅读、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"选必一 Units 1~3","w":4,"pts":"过去完成时、名词性从句、人物描写","lv":"A 用过去完成；B 用从句；C 写人物","les":[144,168]},{"n":"选必一 Units 4~5 / 选必二 Units 1~2","w":4,"pts":"强调句、虚拟语气、科技话题","lv":"A 认强调；B 用虚拟；C 写作","les":[198,148]},{"n":"语法专题：从句与特殊句式","w":3,"pts":"名词性从句、定语从句、强调句、倒装","lv":"A 辨认；B 转换；C 综合填空","les":[]},{"n":"写作与听说","w":4,"pts":"读后续写、议论文写作、听力","lv":"A 要点；B 衔接；C 亮点","les":[]},{"n":"期末复习","w":2,"pts":"语法、阅读、写作","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"物理","units":[{"n":"选择性必修一：动量守恒定律","w":3.5,"pts":"冲量动量、动量定理、动量守恒、碰撞","lv":"A 算动量；B 用守恒；C 碰撞模型","les":[165]},{"n":"机械振动","w":3,"pts":"简谐运动、单摆、受迫振动与共振","lv":"A 说特征；B 写表达式；C 图像分析","les":[]},{"n":"机械波","w":3,"pts":"波的形成、波长频率波速、干涉衍射","lv":"A 说关系；B 判波形；C 多解问题","les":[]},{"n":"光","w":3.5,"pts":"折射全反射、干涉衍射、偏振","lv":"A 用定律；B 算临界角；C 双缝干涉","les":[180]},{"n":"选择性必修二：安培力与洛伦兹力","w":3.5,"pts":"磁场描述、安培力、洛伦兹力、带电粒子在磁场中运动","lv":"A 判方向；B 算半径；C 临界与多解","les":[178]},{"n":"期末复习","w":3,"pts":"动量、振动波、光、磁场","lv":"A 概念；B 计算；C 综合","les":[]}]},{"s":"化学","units":[{"n":"选择性必修一：化学反应的热效应","w":2.5,"pts":"反应热、盖斯定律、焓变计算","lv":"A 写热化学方程式；B 用盖斯定律；C 键能计算","les":[]},{"n":"化学反应速率与化学平衡","w":4,"pts":"速率影响因素、平衡状态、平衡移动、平衡常数","lv":"A 算速率；B 判移动；C 图像与转化率","les":[139]},{"n":"水溶液中的离子反应与平衡","w":4.5,"pts":"电离平衡、pH 计算、盐类水解、沉淀溶解平衡","lv":"A 算 pH；B 判水解；C 图像与滴定","les":[186]},{"n":"化学反应与电能（电化学）","w":3.5,"pts":"原电池、电解池、金属腐蚀与防护","lv":"A 写电极反应；B 判阴阳极；C 电化学计算","les":[183]},{"n":"期末复习","w":2.5,"pts":"反应原理综合","lv":"A 基础；B 计算；C 图像","les":[]}]},{"s":"生物","units":[{"n":"选择性必修一：人体的内环境与稳态","w":2,"pts":"内环境组成、稳态调节机制","lv":"A 说组成；B 说调节；C 分析失调","les":[]},{"n":"神经调节","w":3,"pts":"神经元、反射弧、兴奋传导与传递","lv":"A 说结构；B 说传导；C 实验分析","les":[190]},{"n":"体液调节","w":2.5,"pts":"激素调节、血糖调节、体温与水盐调节","lv":"A 说激素；B 说调节路径；C 曲线分析","les":[]},{"n":"免疫调节","w":3,"pts":"免疫系统、特异性免疫、免疫失调与应用","lv":"A 说防线；B 说过程；C 疫苗与器官移植","les":[192]},{"n":"植物生命活动的调节","w":2.5,"pts":"生长素、其他植物激素、环境因素","lv":"A 说作用；B 说两重性；C 实验设计","les":[]},{"n":"期末复习","w":3,"pts":"稳态与调节综合","lv":"A 概念；B 识图；C 实验","les":[]}]}]},{"stage":"高中","grade":"高二","sem":"下","focus":"选必收尾：电磁感应、交变电流、结构化学与有机、生态系统；为高三一轮打好“知识全覆盖”。","subjects":[{"s":"数学","units":[{"n":"计数原理","w":3.5,"pts":"分类加法与分步乘法、排列组合、二项式定理","lv":"A 计数；B 用模型；C 二项式系数","les":[173]},{"n":"随机变量及其分布","w":4,"pts":"条件概率、离散型随机变量、二项分布、正态分布","lv":"A 求分布列；B 算期望方差；C 实际应用","les":[174]},{"n":"成对数据的统计分析","w":2.5,"pts":"相关性、回归方程、独立性检验","lv":"A 画散点图；B 求回归；C 判断独立性","les":[]},{"n":"立体几何与解析几何综合","w":4,"pts":"空间角、轨迹、定点定值","lv":"A 建系；B 算角；C 综合","les":[]},{"n":"期末复习与一轮启动","w":4,"pts":"函数、数列、解析几何","lv":"A 基础；B 中档；C 压轴","les":[]}]},{"s":"语文","units":[{"n":"选择性必修下：古代散文与诗歌","w":4,"pts":"《陈情表》《项脊轩志》、宋词","lv":"A 读通；B 译句；C 鉴赏","les":[193]},{"n":"现代文阅读深化","w":4,"pts":"文学类文本、实用类文本、跨文本","lv":"A 定位；B 分析；C 规范作答","les":[195]},{"n":"写作：任务驱动型作文","w":4,"pts":"情境任务、观点提炼、结构建模","lv":"A 审题；B 结构；C 亮点","les":[196]},{"n":"语言运用与名句默写","w":3,"pts":"成语病句、语句衔接、情境默写","lv":"A 辨析；B 修改；C 默写","les":[]},{"n":"期末复习","w":3,"pts":"文言、阅读、写作","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"选必二 Units 3~5 / 选必三 Units 1~2","w":4,"pts":"倒装、虚拟语气复习、环境与科技","lv":"A 认倒装；B 用虚拟；C 写作","les":[197]},{"n":"选必三 Units 3~5","w":3,"pts":"长难句分析、语篇衔接、观点表达","lv":"A 断句；B 分析；C 写作","les":[]},{"n":"语法综合与改错","w":3,"pts":"时态语态、从句、非谓语、主谓一致","lv":"A 判断；B 改错；C 填空","les":[199,200]},{"n":"写作与听说","w":4,"pts":"读后续写、概要、听力","lv":"A 要点；B 衔接；C 亮点","les":[]},{"n":"期末复习","w":2,"pts":"语法、阅读、写作","lv":"A 词汇；B 语法；C 写作","les":[]}]},{"s":"物理","units":[{"n":"选择性必修二：电磁感应","w":4,"pts":"楞次定律、法拉第电磁感应定律、自感、导体棒切割","lv":"A 判方向；B 算电动势；C 单/双棒模型","les":[151]},{"n":"交变电流","w":3,"pts":"交流电产生、有效值、变压器、远距离输电","lv":"A 写表达式；B 算有效值；C 变压器计算","les":[179]},{"n":"电磁振荡与电磁波 / 传感器","w":3,"pts":"LC 振荡、电磁波、常见传感器","lv":"A 说原理；B 说应用；C 电路分析","les":[]},{"n":"选择性必修三：分子动理论、气体、热力学定律","w":4.5,"pts":"分子动理论、气体实验定律、热力学第一定律、能量守恒","lv":"A 说规律；B 用定律；C 综合计算","les":[181]},{"n":"原子结构与波粒二象性、原子核","w":4,"pts":"光电效应、能级跃迁、核反应、质能方程","lv":"A 说现象；B 算能量；C 核反应方程","les":[182]},{"n":"期末复习","w":2,"pts":"电磁与近代物理","lv":"A 概念；B 计算；C 综合","les":[]}]},{"s":"化学","units":[{"n":"选择性必修二：原子结构与性质","w":3,"pts":"核外电子排布、第一电离能、电负性","lv":"A 写排布；B 比较性质；C 推断","les":[]},{"n":"分子结构与性质","w":3,"pts":"杂化轨道、分子极性、氢键、配合物","lv":"A 判杂化；B 说性质；C 结构分析","les":[]},{"n":"晶体结构与性质","w":3,"pts":"晶体类型、晶胞计算、四类晶体性质","lv":"A 判类型；B 算晶胞；C 综合","les":[]},{"n":"选择性必修三：有机化学基础","w":4.5,"pts":"有机物的结构特点、烃、烃的衍生物","lv":"A 命名与同分异构；B 写反应；C 合成路线","les":[184]},{"n":"生物大分子与合成高分子","w":2.5,"pts":"糖类蛋白质核酸、加聚缩聚","lv":"A 说结构；B 写反应；C 应用","les":[]},{"n":"期末复习","w":3,"pts":"结构与有机综合","lv":"A 基础；B 推断；C 合成","les":[]}]},{"s":"生物","units":[{"n":"选择性必修二：种群及其动态","w":2.5,"pts":"种群数量特征、J 型 S 型增长、K 值","lv":"A 说特征；B 画曲线；C 应用","les":[]},{"n":"群落及其演替","w":2.5,"pts":"群落结构、种间关系、演替","lv":"A 说关系；B 判演替；C 分析","les":[]},{"n":"生态系统及其稳定性","w":3.5,"pts":"能量流动、物质循环、信息传递、稳定性","lv":"A 说流动；B 算传递效率；C 能量金字塔","les":[191]},{"n":"人与环境","w":2,"pts":"人口增长、全球性问题、生物多样性保护","lv":"A 说问题；B 分析原因；C 提方案","les":[]},{"n":"选择性必修三：发酵工程与细胞工程","w":3.5,"pts":"微生物培养、发酵、植物组织培养、动物细胞培养","lv":"A 说流程；B 说条件；C 实验设计","les":[]},{"n":"基因工程与生物技术安全","w":3,"pts":"基因工程工具与步骤、PCR、安全与伦理","lv":"A 说步骤；B 说工具；C 应用分析","les":[]},{"n":"期末复习","w":3,"pts":"生态与工程综合","lv":"A 概念；B 识图；C 实验","les":[]}]}]},{"stage":"高中","grade":"高三","sem":"上","focus":"一轮复习：按“知识全覆盖 + 主干深挖”重建体系，重点是把高二的薄弱点变成得分点；错题本每周清零一次。","subjects":[{"s":"数学","units":[{"n":"专题一 函数与导数","w":3.5,"pts":"函数性质、指对幂、零点、导数应用","lv":"A 基础题；B 中档；C 压轴","les":[149]},{"n":"专题二 三角函数与解三角形","w":3,"pts":"图像变换、恒等变换、正余弦定理","lv":"A 求值；B 解三角形；C 综合","les":[138,163]},{"n":"专题三 数列","w":2.5,"pts":"通项与求和、递推、综合","lv":"A 通项；B 求和；C 证明","les":[150,162,170]},{"n":"专题四 立体几何","w":3,"pts":"空间向量法、角与距离","lv":"A 建系；B 求角；C 综合","les":[171]},{"n":"专题五 解析几何","w":3.5,"pts":"直线圆、圆锥曲线、定点定值","lv":"A 方程；B 弦长；C 压轴","les":[172]},{"n":"专题六 概率统计与计数原理","w":3,"pts":"分布列、期望、回归与独立性检验","lv":"A 古典概型；B 分布列；C 应用","les":[173,174]},{"n":"周测与查漏","w":1.5,"pts":"综合卷训练","lv":"A 保分；B 提分；C 时间分配","les":[]}]},{"s":"语文","units":[{"n":"文言文阅读专题","w":4,"pts":"实词虚词、句式、断句、翻译","lv":"A 实词；B 翻译；C 综合","les":[193,141,155]},{"n":"古代诗歌专题","w":3,"pts":"意象情感、表达技巧、比较鉴赏","lv":"A 读懂；B 手法；C 答题规范","les":[169,194]},{"n":"现代文阅读专题","w":4,"pts":"文学类、实用类、论述类","lv":"A 定位；B 分析；C 规范","les":[195]},{"n":"语言文字运用","w":3,"pts":"成语病句、衔接补写、图文转换","lv":"A 辨析；B 修改；C 综合","les":[]},{"n":"作文专题","w":4,"pts":"审题立意、结构建模、素材与语言","lv":"A 不跑题；B 结构清；C 有文采","les":[196]},{"n":"周测与查漏","w":2,"pts":"综合卷","lv":"A 基础；B 阅读；C 作文","les":[]}]},{"s":"英语","units":[{"n":"语法专题一轮","w":4,"pts":"时态语态、非谓语、从句、特殊句式","lv":"A 辨认；B 改错；C 填空","les":[199,200,197,198]},{"n":"阅读理解专项","w":4,"pts":"细节、推断、主旨、七选五","lv":"A 定位；B 排除；C 提速","les":[]},{"n":"完形与语法填空","w":3,"pts":"语境推断、词汇辨析、语法填空","lv":"A 词义；B 语境；C 综合","les":[]},{"n":"写作专项","w":4,"pts":"应用文、读后续写、概要","lv":"A 要点；B 衔接；C 亮点","les":[]},{"n":"周测与查漏","w":3,"pts":"综合卷","lv":"A 词汇；B 阅读；C 写作","les":[]}]},{"s":"物理","units":[{"n":"力学专题一轮","w":5,"pts":"运动学、动力学、能量、动量","lv":"A 模型；B 综合；C 压轴","les":[146,165]},{"n":"电磁学专题一轮","w":5,"pts":"电场、电路、磁场、电磁感应","lv":"A 概念；B 综合；C 压轴","les":[177,178,151]},{"n":"热光原专题一轮","w":3,"pts":"分子动理论、光学、原子物理","lv":"A 概念；B 计算；C 综合","les":[181,182,180]},{"n":"实验专题一轮","w":3,"pts":"力学实验、电学实验","lv":"A 原理；B 数据；C 创新","les":[]},{"n":"周测与查漏","w":4,"pts":"综合卷","lv":"A 保分；B 提分；C 时间","les":[]}]},{"s":"化学","units":[{"n":"基本概念与化学用语","w":3,"pts":"物质分类、化学用语、阿伏加德罗常数","lv":"A 书写；B 判断；C 计算","les":[152]},{"n":"元素及其化合物","w":3,"pts":"钠铁铝、氯硫氮、转化关系","lv":"A 性质；B 转化；C 推断","les":[147]},{"n":"化学反应原理","w":4,"pts":"热效应、速率平衡、水溶液、电化学","lv":"A 基础；B 图像；C 综合","les":[139,186,183]},{"n":"物质结构与有机","w":3,"pts":"周期律、结构、官能团与合成","lv":"A 结构；B 反应；C 合成","les":[185,184]},{"n":"化学实验","w":3,"pts":"仪器与操作、气体制备、探究实验","lv":"A 操作；B 方案；C 设计","les":[187]},{"n":"周测与查漏","w":4,"pts":"综合卷","lv":"A 基础；B 计算；C 探究","les":[]}]},{"s":"生物","units":[{"n":"细胞与代谢","w":3,"pts":"细胞结构、酶与ATP、呼吸光合","lv":"A 概念；B 过程；C 曲线","les":[160]},{"n":"遗传与变异","w":4,"pts":"遗传定律、分子基础、变异与育种","lv":"A 图解；B 概率；C 综合","les":[153,188]},{"n":"稳态与调节","w":3,"pts":"神经体液免疫、植物调节","lv":"A 路径；B 曲线；C 实验","les":[190,192]},{"n":"生态与工程","w":3,"pts":"种群群落、生态系统、生物技术","lv":"A 概念；B 能量；C 应用","les":[191]},{"n":"实验与探究","w":3,"pts":"教材实验、探究设计","lv":"A 原理；B 步骤；C 评价","les":[]},{"n":"周测与查漏","w":4,"pts":"综合卷","lv":"A 基础；B 识图；C 综合","les":[]}]}]},{"stage":"高中","grade":"高三","sem":"下","focus":"二轮专题突破 + 三轮模拟冲刺：以“错题驱动”为主，每周一次限时套卷，重点练答题节奏与规范表达。","subjects":[{"s":"数学","units":[{"n":"二轮：高频题型突破","w":5,"pts":"选填技巧、解析几何、导数压轴、概率创新","lv":"A 保分；B 提分；C 冲刺","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题与模拟卷、时间分配","lv":"A 基础题不丢分；B 中档题稳拿；C 压轴题部分","les":[]},{"n":"回归教材与查漏","w":4,"pts":"公式定理、易错点、错题回炉","lv":"A 记忆；B 重做；C 归纳","les":[]}]},{"s":"语文","units":[{"n":"二轮：阅读与写作突破","w":6,"pts":"题型建模、答题模板、作文升格","lv":"A 规范；B 深度；C 亮点","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题模拟、时间分配","lv":"A 基础；B 阅读；C 作文","les":[]},{"n":"回归教材与查漏","w":4,"pts":"默写、文言实词、素材","lv":"A 默写；B 实词；C 素材","les":[]}]},{"s":"英语","units":[{"n":"二轮：题型专项","w":6,"pts":"阅读七选五、完形、语法填空、写作","lv":"A 正确率；B 速度；C 亮点","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题模拟、时间分配","lv":"A 词汇；B 阅读；C 写作","les":[]},{"n":"回归基础与查漏","w":4,"pts":"考纲词汇、语法清单、错题","lv":"A 词汇；B 语法；C 归纳","les":[]}]},{"s":"物理","units":[{"n":"二轮：模型与综合","w":6,"pts":"力学模型、电磁综合、图像问题","lv":"A 模型识别；B 综合；C 压轴","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题模拟、实验题","lv":"A 选择；B 实验；C 计算","les":[]},{"n":"回归教材与查漏","w":4,"pts":"公式、实验、错题","lv":"A 记忆；B 重做；C 归纳","les":[]}]},{"s":"化学","units":[{"n":"二轮：工艺流程与实验探究","w":6,"pts":"流程题、探究实验、计算","lv":"A 读流程；B 分析；C 设计","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题模拟、答题规范","lv":"A 基础；B 计算；C 探究","les":[]},{"n":"回归教材与查漏","w":4,"pts":"方程式、实验、错题","lv":"A 书写；B 重做；C 归纳","les":[]}]},{"s":"生物","units":[{"n":"二轮：实验与遗传专题","w":6,"pts":"实验设计、遗传推断、曲线分析","lv":"A 步骤；B 推断；C 综合","les":[]},{"n":"三轮：限时套卷","w":6,"pts":"真题模拟、长句表达","lv":"A 选择；B 填空；C 表述","les":[]},{"n":"回归教材与查漏","w":4,"pts":"概念、教材原文、错题","lv":"A 记忆；B 重做；C 归纳","les":[]}]}]}],"bjsdMath":["69","109","82","62","110","114","74","81","115","116","87","134","111","88","75","112","89","113"]};
+
+</script>
+<script>
 /* 知了课堂 · 播放器与交互（原生 DOM） */
 (function () {
   'use strict';
@@ -24096,6 +24583,60 @@ canvas#board {
     };
   })();
 
+  /* ---------------- 预生成配音（微软神经网络语音） ---------------- */
+  var Narrator = (function () {
+    var manifest = window.AUDIO_MANIFEST || {};
+    var audio = new Audio();
+    audio.preload = 'auto';
+    var awaiting = null;
+    var broken = false;
+
+    function has(lid, rel) {
+      if (broken) return false;
+      var m = manifest[lid];
+      if (!m) return false;
+      if (rel === 'quiz') return !!m.quiz;
+      if (rel === 'why') return !!m.why;
+      return true;
+    }
+
+    audio.addEventListener('error', function () {
+      broken = true;
+      if (awaiting) { var f = awaiting; awaiting = null; f(); }
+    });
+
+    function play(lid, rel, rate, onFail) {
+      if (!has(lid, rel)) return false;
+      var src = 'audio/' + lid + '/' + rel + '.mp3';
+      try {
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = src;
+        audio.playbackRate = Math.max(0.5, Math.min(2, rate || 1));
+        awaiting = onFail || null;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          if (awaiting) { var f = awaiting; awaiting = null; f(); }
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function stop() {
+      awaiting = null;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    }
+
+    function setRate(r) {
+      try { audio.playbackRate = Math.max(0.5, Math.min(2, r || 1)); } catch (e) {}
+    }
+
+    return { play: play, stop: stop, setRate: setRate, has: has };
+  })();
+
   function speakStep(idx, force) {
     if (!state.lesson || !state.playing || !Voice.isEnabled()) return;
     var st = state.lesson.steps[idx];
@@ -24103,6 +24644,9 @@ canvas#board {
     var nextT = idx + 1 < state.lesson.steps.length ? state.lesson.steps[idx + 1].t : state.lesson.duration;
     if (!force && nextT - state.t < 1.2) return; // 本步快播完了，等读下一步
     stepIndex = idx;
+    var lid = state.lesson.id;
+    // 优先用预生成配音，没有则回退到系统语音
+    if (Narrator.play(lid, String(idx), state.speed, function () { Voice.speak(st.text, state.speed); })) return;
     Voice.speak(st.text, state.speed);
   }
 
@@ -24208,7 +24752,7 @@ canvas#board {
   function renderList() {
     var box = $('#lessonList');
     box.innerHTML = '';
-    filtered().forEach(function (l) {
+    applyVersionOrder(filtered()).forEach(function (l) {
       var b = document.createElement('button');
       b.className = 'lesson-card' +
         (state.lesson && l.id === state.lesson.id ? ' on' : '') +
@@ -24264,6 +24808,7 @@ canvas#board {
     state.t = 0;
     state.playing = false;
     Voice.stop();
+    Narrator.stop();
     stepIndex = -1;
     resetParams();
 
@@ -24284,6 +24829,9 @@ canvas#board {
     renderParams();
     renderSteps();
     renderNotes();
+    var firstStep = (l.steps && l.steps[0]) ? l.steps[0].text : '准备好了吗？点击播放吧。';
+    $('#stepBadge').textContent = '第 1 步';
+    $('#captionText').textContent = firstStep;
 
     hint.classList.remove('hide');
     hint.textContent = '▶ 点击播放，跟着动画学一遍';
@@ -24435,6 +24983,7 @@ canvas#board {
       speakCurrent(false);
     } else {
       Voice.stop();
+      Narrator.stop();
     }
     dirty = true;
   }
@@ -24442,6 +24991,7 @@ canvas#board {
   function onEnd() {
     state.playing = false;
     Voice.stop();
+    Narrator.stop();
     setPlayIcon(false);
     hint.classList.remove('hide');
     hint.textContent = '这一课学完啦 · 点“课后小测”检查一下';
@@ -24527,6 +25077,7 @@ canvas#board {
     var all = $('#speed').querySelectorAll('button');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
     if (state.playing && Voice.isSpeaking()) speakCurrent(true);
+    Narrator.setRate(state.speed);
   });
 
   $('#fsBtn').addEventListener('click', function () {
@@ -24576,6 +25127,7 @@ canvas#board {
     syncVoiceBtn();
     voiceBtn.addEventListener('click', function () {
       Voice.setEnabled(!Voice.isEnabled());
+      if (!Voice.isEnabled()) Narrator.stop();
       syncVoiceBtn();
       toast(Voice.isEnabled() ? '语音解说已开启' : '语音解说已关闭');
       if (Voice.isEnabled() && state.playing) speakCurrent(true);
@@ -24584,14 +25136,87 @@ canvas#board {
     voiceBtn.hidden = true;
   }
 
+  /* ---------------- iOS 安装提示 ---------------- */
+
+  (function () {
+    var hint = $('#iosHint');
+    if (!hint) return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    var closed = false;
+    try { closed = localStorage.getItem('zhiliao.ioshint.closed') === '1'; } catch (e) {}
+    if (!isIOS || standalone || closed) return;
+    hint.hidden = false;
+    var closeBtn = $('#iosHintClose');
+    if (closeBtn) closeBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      hint.hidden = true;
+      try { localStorage.setItem('zhiliao.ioshint.closed', '1'); } catch (err) {}
+    });
+  })();
+
   /* ---------------- 测验 ---------------- */
+  function speakQuizQuestion() {
+    var l = state.lesson;
+    if (!l) return;
+    if (!Voice.isEnabled()) return;
+    /* 乱序后顺序与原序不同时，预生成音频的“选项A/B”会对不上，改用系统语音按画面顺序读 */
+    var sameOrder = !quizShuf || (quizShuf.answer === l.quiz.answer &&
+      quizShuf.opts.every(function (o, i) { return o === l.quiz.opts[i]; }));
+    if (sameOrder && Narrator.play(l.id, 'quiz', 1, null)) return;
+    var letters = ['A', 'B', 'C', 'D'];
+    var q = l.quiz.q || '';
+    var opts = quizShuf ? quizShuf.opts : l.quiz.opts;
+    var parts = opts.map(function (opt, i) {
+      return '选项 ' + letters[i] + '，' + String(opt).replace(/<[^>]*>/g, '');
+    });
+    Voice.speak('小测题目。' + q.replace(/<[^>]*>/g, '') + '。' + parts.join('。') + '。', state.speed);
+  }
+
+  function speakQuizResult(right, why) {
+    var l = state.lesson;
+    if (!Voice.isEnabled()) return;
+    if (l && Narrator.play(l.id, 'why', 1, null)) return;
+    Voice.speak((right ? '答对啦！' : '再想想。') + String(why || '').replace(/<[^>]*>/g, ''), state.speed);
+  }
+
+  /* ---------------- 错题本（与闯关模式共用存储） ---------------- */
+
+  var WKEY = 'zhiliao.wrongbook.v1';
+  function wrongMap() {
+    try { return JSON.parse(localStorage.getItem(WKEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function recordWrong(id) {
+    var w = wrongMap();
+    if (!w[id]) w[id] = { n: 0, t: 0 };
+    w[id].n++;
+    w[id].t = Date.now();
+    try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) {}
+  }
+  function inWrong(id) { return !!wrongMap()[id]; }
+  /* 选项乱序：正确答案不再固定落在 A */
+  function shuffleQuizOpts(quiz) {
+    var order = [];
+    for (var i = 0; i < quiz.opts.length; i++) order.push(i);
+    for (var j = order.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = order[j]; order[j] = order[k]; order[k] = t;
+    }
+    return { opts: order.map(function (x) { return quiz.opts[x]; }), answer: order.indexOf(quiz.answer) };
+  }
+  var quizShuf = null;
+
   function openQuiz() {
     var l = state.lesson;
     if (!l) return;
     state.playing = false;
-    Voice.stop();
     setPlayIcon(false);
 
+    quizShuf = shuffleQuizOpts(l.quiz);
     $('#quizQ').textContent = l.quiz.q;
     var box = $('#quizOptions');
     box.innerHTML = '';
@@ -24600,36 +25225,454 @@ canvas#board {
     fb.hidden = true;
     fb.className = 'feedback';
 
-    l.quiz.opts.forEach(function (opt, i) {
+    quizShuf.opts.forEach(function (opt, i) {
       var b = document.createElement('button');
       b.innerHTML = '<span class="k">' + letters[i] + '</span><span>' + opt + '</span>';
       b.addEventListener('click', function () {
         if (b.dataset.locked === '1') return;
         fb.hidden = false;
-        if (i === l.quiz.answer) {
+        if (i === quizShuf.answer) {
           b.classList.add('right');
           for (var q = 0; q < box.children.length; q++) box.children[q].dataset.locked = '1';
           fb.className = 'feedback';
-          fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why;
+          fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why +
+            (inWrong(l.id) ? '<span class="fb-wb">📕 这题还在错题本里，去闯关模式的错题本复习巩固后就会移出</span>' : '');
+          speakQuizResult(true, l.quiz.why);
           markDone(l);
         } else {
           b.classList.add('wrong');
           fb.className = 'feedback bad';
-          fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '');
+          fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '') +
+            '<span class="fb-wb">📕 已收进错题本，去闯关模式的「错题本」强化复习</span>';
+          speakQuizResult(false, l.quiz.why);
+          recordWrong(l.id);
         }
       });
       box.appendChild(b);
     });
 
     $('#modal').hidden = false;
+    speakQuizQuestion();
   }
 
   function closeQuiz() {
     $('#modal').hidden = true;
+    Voice.stop();
+    Narrator.stop();
   }
 
   $('#quizBtn').addEventListener('click', openQuiz);
+
+  /* 闯关模式入口 */
+  function goGame() { location.href = 'zhiliao-game.html'; }
+  var ge = $('#gameEntry');
+  if (ge) {
+    ge.addEventListener('click', goGame);
+    ge.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goGame(); }
+    });
+  }
+  var gb = $('#gameBtn');
+  if (gb) gb.addEventListener('click', goGame);
+
+  /* ---------------- 教材版本（深圳北师大数学序） ---------------- */
+
+  var VERKEY = 'zhiliao.ver';
+  var ver = 'common';
+  try { ver = localStorage.getItem(VERKEY) || 'common'; } catch (e) {}
+
+  function applyVersionOrder(list) {
+    if (ver !== 'sz' || state.stage !== '初中' || !window.TEACH || !TEACH.bjsdMath) return list;
+    var idx = {};
+    TEACH.bjsdMath.forEach(function (no, i) { idx[no] = i; });
+    return list.slice().sort(function (a, b) {
+      var ia = idx[a.no] != null ? idx[a.no] : 999;
+      var ib = idx[b.no] != null ? idx[b.no] : 999;
+      return ia - ib;
+    });
+  }
+
+  var verSel = $('#verSel');
+  if (verSel) {
+    verSel.value = /^(sz|gz|fs|dg)$/.test(ver) ? ver : 'common';
+    verSel.addEventListener('change', function () {
+      ver = verSel.value;
+      try { localStorage.setItem(VERKEY, ver); } catch (e) {}
+      renderList();
+      updateExamCard();
+      var vname = { sz: '深圳 630 分 · 北师大序', gz: '广州 2027 新分值 · 人教序',
+        fs: '佛山 · 省命题 · 北师大序', dg: '东莞 · 省命题 · 人教序' };
+      toast(ver === 'common' ? '已切换通用版：按人教序排列' : '已切换 ' + (vname[ver] || ver));
+    });
+  }
+
+  /* ---------------- 首页本周摘要 + 深圳考情卡 ---------------- */
+
+  function renderPlanBtn() {
+    var T = window.TEACH;
+    var el = planBtn && planBtn.querySelector('.pb-sub');
+    if (!T || !T.semesters || !el) return;
+
+    var stage = plan.stage || state.stage || '小学';
+    var grade = plan.grade, sem = plan.sem;
+    if (!grade || !sem) {
+      var grades = [], sems = [];
+      T.semesters.forEach(function (x) {
+        if (x.stage !== stage) return;
+        if (grades.indexOf(x.grade) < 0) grades.push(x.grade);
+        if (sems.indexOf(x.sem) < 0) sems.push(x.sem);
+      });
+      if (!grade || grades.indexOf(grade) < 0) grade = grades[0];
+      var m = new Date().getMonth() + 1;
+      var defSem = (m >= 9 || m === 1) ? '上' : '下';
+      if (!sem || sems.indexOf(sem) < 0) sem = defSem;
+    }
+
+    var semObj = T.semesters.filter(function (x) {
+      return x.stage === stage && x.grade === grade && x.sem === sem;
+    })[0];
+    if (!semObj) { el.textContent = '按年级·学期学'; return; }
+
+    var wk = schoolWeek();
+    var semWeeks = 0;
+    semObj.subjects[0].units.forEach(function (u) { semWeeks += +u.w || 0; });
+    if (wk > semWeeks) {
+      el.textContent = '假期中 · ' + grade + sem + ' 共 ' + semWeeks + ' 周';
+      return;
+    }
+
+    var now = [];
+    semObj.subjects.forEach(function (sub) {
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        if (wk > acc && wk <= acc + w) now.push(sub.s + '·' + u.n);
+        acc += w;
+      });
+    });
+    if (!now.length) { el.textContent = '按年级·学期学'; return; }
+    var line = '本周第 ' + wk + ' 周：' + now.slice(0, 2).join('、') +
+      (now.length > 2 ? ' 等 ' + now.length + ' 科' : '');
+
+    /* 周卷成绩 */
+    try {
+      var wall = JSON.parse(localStorage.getItem('zhiliao.weekly.v1') || '{}') || {};
+      var wres = wall[stage + '|' + grade + '|' + sem + '|' + wk];
+      if (wres && wres.total) {
+        line += ' · 小卷 ' + wres.ok + '/' + wres.total;
+      }
+    } catch (e) {}
+
+    el.textContent = line;
+  }
+
+  function updateExamCard() {
+    var c = $('#examCard');
+    if (!c) return;
+    var D = window.EXAM_DATA || {};
+    var data = D[ver];
+    if (!data) { c.hidden = true; c.innerHTML = ''; return; }
+    c.hidden = false;
+    c.className = 'exam-card ' + ver + (data.verified ? '' : ' pending');
+    c.innerHTML = data.lines.join('<br>');
+  }
+
+  /* ---------------- 学期计划 ---------------- */
+
+  var PKEY2 = 'zhiliao.plan';
+  var plan = { stage: null, grade: null, sem: null };
+  try {
+    plan = JSON.parse(localStorage.getItem(PKEY2) || '{}') || plan;
+  } catch (e) {}
+
+  function savePlan() { try { localStorage.setItem(PKEY2, JSON.stringify(plan)); } catch (e) {} }
+
+  function openPlan() {
+    var T = window.TEACH;
+    if (!T || !T.semesters) return;
+    var stages = [];
+    T.semesters.forEach(function (s) {
+      if (stages.indexOf(s.stage) < 0) stages.push(s.stage);
+    });
+    var st = $('#planStage');
+    st.innerHTML = '';
+    stages.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x;
+      st.appendChild(o);
+    });
+    if (stages.indexOf(plan.stage) < 0) plan.stage = state.stage || stages[0];
+    st.value = plan.stage;
+    fillPlanGrade();
+    fillPlanSem();
+    fillPlanWeek(currentSem());
+    renderPlan();
+    $('#planOverlay').hidden = false;
+  }
+
+  function closePlan() {
+    $('#planOverlay').hidden = true;
+    renderPlanBtn();
+  }
+
+  function gradesOf(stage) {
+    var out = [];
+    window.TEACH.semesters.forEach(function (s) {
+      if (s.stage === stage && out.indexOf(s.grade) < 0) out.push(s.grade);
+    });
+    return out;
+  }
+
+  function fillPlanGrade() {
+    var g = $('#planGrade');
+    g.innerHTML = '';
+    gradesOf(plan.stage).forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x;
+      g.appendChild(o);
+    });
+    if (gradesOf(plan.stage).indexOf(plan.grade) < 0) plan.grade = gradesOf(plan.stage)[0];
+    g.value = plan.grade;
+  }
+
+  function fillPlanSem() {
+    var sems = [];
+    window.TEACH.semesters.forEach(function (s) {
+      if (s.stage === plan.stage && s.grade === plan.grade && sems.indexOf(s.sem) < 0) sems.push(s.sem);
+    });
+    var el = $('#planSem');
+    el.innerHTML = '';
+    sems.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x + '学期';
+      el.appendChild(o);
+    });
+    if (sems.indexOf(plan.sem) < 0) plan.sem = sems[0];
+    el.value = plan.sem;
+  }
+
+  /* 当前周（按校历估算：第一学期 9/1 开学，第二学期 2/17 开学） */
+  function schoolWeek() {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth() + 1;
+    var start;
+    if (m >= 9) start = new Date(y, 8, 1);
+    else if (m === 1) start = new Date(y - 1, 8, 1);
+    else start = new Date(y, 1, 17);
+    var wk = Math.floor((now - start) / (7 * 86400000)) + 1;
+    return Math.max(1, Math.min(22, wk));
+  }
+
+  function maxWeeks(sem) {
+    var m = 1;
+    sem.subjects.forEach(function (sj) {
+      var sum = sj.units.reduce(function (a, u) { return a + (+u.w || 0); }, 0);
+      m = Math.max(m, Math.ceil(sum));
+    });
+    return Math.min(24, m);
+  }
+
+  function currentSem() {
+    return (window.TEACH.semesters || []).filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+  }
+
+  function fillPlanWeek(sem) {
+    var el = $('#planWeek');
+    if (!el) return;
+    var auto = schoolWeek();
+    var max = sem ? maxWeeks(sem) : 20;
+    el.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = 'auto';
+    o0.textContent = '自动（第 ' + auto + ' 周）';
+    el.appendChild(o0);
+    for (var i = 1; i <= max; i++) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = '第 ' + i + ' 周';
+      el.appendChild(o);
+    }
+    if (!plan.week) plan.week = 'auto';
+    if (plan.week !== 'auto' && parseInt(plan.week, 10) > max) plan.week = 'auto';
+    el.value = plan.week;
+  }
+
+  function renderPlan() {
+    var T = window.TEACH;
+    var sem = T.semesters.filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+    var box = $('#planBody');
+    box.innerHTML = '';
+    if (!sem) return;
+
+    var auto = schoolWeek();
+    var wk = plan.week === 'auto' || !plan.week ? auto : parseInt(plan.week, 10);
+
+    /* 先算出各科本周覆盖的单元 */
+    var nowUnits = [];
+    sem.subjects.forEach(function (sub) {
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        if (wk > acc && wk <= acc + w) nowUnits.push(mkNow(sub.s, u));
+        acc += w;
+      });
+    });
+
+    var focus = document.createElement('div');
+    focus.className = 'plan-focus';
+    focus.innerHTML = '<b>学情重点</b>' + sem.focus;
+    box.appendChild(focus);
+
+    var sm = document.createElement('div');
+    sm.className = 'pl-summary';
+    sm.innerHTML = '<span class="sm-tag">第 ' + wk + ' 周' +
+      (plan.week === 'auto' || !plan.week ? '·自动' : '') + '</span>' +
+      (nowUnits.length
+        ? '<b>本周进度：</b>' + nowUnits.join('　｜　')
+        : '本周没有对应单元（可能在假期或已超出该学期周数）');
+    box.appendChild(sm);
+
+    /* 本周小卷入口（按本周单元组卷 10 题，在闯关模式里作答） */
+    var wkKey = plan.stage + '|' + plan.grade + '|' + plan.sem + '|' + wk;
+    var wbest = null;
+    try {
+      var wall = JSON.parse(localStorage.getItem('zhiliao.weekly.v1') || '{}') || {};
+      wbest = wall[wkKey] || null;
+    } catch (e) {}
+    var wrap = document.createElement('div');
+    wrap.innerHTML = weeklyEntryHtml(wkKey, wbest);
+    var wbBtn = wrap.querySelector('#weeklyBtn');
+    if (wbBtn) wbBtn.addEventListener('click', function () {
+      location.href = 'game.html#weekly=' + encodeURIComponent(wkKey);
+    });
+    while (wrap.firstChild) box.appendChild(wrap.firstChild);
+
+    sem.subjects.forEach(function (sub) {
+      var h = document.createElement('div');
+      h.className = 'pl-subject';
+      h.textContent = sub.s + '（' + sub.units.length + ' 个单元）';
+      box.appendChild(h);
+
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        var isNow = wk > acc && wk <= acc + w;
+        var fromW = Math.floor(acc) + 1;
+        acc += w;
+
+        var d = document.createElement('div');
+        d.className = 'pl-unit' + (isNow ? ' now' : '');
+        var head = '<div class="u-head"><span class="u-name">' + u.n + '</span>' +
+          (isNow ? '<span class="pl-now-badge">本周</span>' : '') +
+          '<span class="u-week">约 ' + u.w + ' 周 · 第 ' + fromW + ' 周起</span></div>' +
+          '<div class="u-pts">' + u.pts + '</div>' +
+          '<div class="u-lv">分层：' + u.lv + '</div>';
+        d.innerHTML = head;
+        if (u.les && u.les.length) {
+          var chips = document.createElement('div');
+          chips.className = 'pl-chips';
+          var cl = document.createElement('span');
+          cl.className = 'cl';
+          cl.textContent = '微课：';
+          chips.appendChild(cl);
+          u.les.forEach(function (no) {
+            var key = no < 10 ? '0' + no : '' + no;
+            var lesson = L_ALL.filter(function (l) { return l.no === key; })[0];
+            if (!lesson) return;
+            var chip = document.createElement('button');
+            chip.className = 'pl-chip';
+            chip.type = 'button';
+            chip.textContent = no + ' ' + lesson.title;
+            chip.title = '点开学习：' + lesson.title;
+            chip.addEventListener('click', function () {
+              closePlan();
+              state.stage = lesson.stage;
+              state.subject = '全部';
+              renderStageTabs();
+              renderSubjectTabs();
+              load(lesson.id);
+            });
+            chips.appendChild(chip);
+          });
+          d.appendChild(chips);
+        }
+        box.appendChild(d);
+      });
+    });
+
+    if (nowUnits.length) {
+      var first = box.querySelector('.pl-unit.now');
+      if (first) first.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function mkNow(subject, u) {
+    return subject + '·' + u.n;
+  }
+
+  function weeklyEntryHtml(wkKey, wbest) {
+    var sub = wbest
+      ? '已测：最高 ' + wbest.ok + '/' + wbest.total + '（' + wbest.date + '）· 再测一轮'
+      : '按本周单元出题 · 错题自动进错题本';
+    /* 单文件版没有 print.html，不显示打印入口 */
+    var isSingle = (document.body.getAttribute('data-single') === '1');
+    var printLink = isSingle ? '' :
+      '<a class="weekly-btn wk-print" href="print.html?mode=week&key=' + encodeURIComponent(wkKey) + '">' +
+      '<span class="wk-ico">🖨</span>' +
+      '<span class="wk-txt"><b>打印本周练习卷</b>' +
+      '<span class="wk-sub">A4 卷面 · 含参考答案页 · 可另存 PDF</span></span>' +
+      '<span class="wk-go wk-go-green">打开</span></a>' +
+      '<a class="weekly-btn wk-book" href="print.html?mode=book&key=' + encodeURIComponent(wkKey.split('|').slice(0, 3).join('|')) + '">' +
+      '<span class="wk-ico">📚</span>' +
+      '<span class="wk-txt"><b>打印整册练习册</b>' +
+      '<span class="wk-sub">按单元分章 · 每章最多 5 题 · 末页统一答案</span></span>' +
+      '<span class="wk-go wk-go-purple">生成</span></a>';
+    return '<button class="weekly-btn" id="weeklyBtn" type="button">' +
+      '<span class="wk-ico">📝</span>' +
+      '<span class="wk-txt"><b>本周小卷 · 10 题</b>' +
+      '<span class="wk-sub">' + sub + '</span></span>' +
+      '<span class="wk-go">开始</span></button>' + printLink;
+  }
+
+  var planBtn = $('#planBtn');
+  if (planBtn) planBtn.addEventListener('click', openPlan);
+  var planClose = $('#planClose');
+  if (planClose) planClose.addEventListener('click', closePlan);
+  var po = $('#planOverlay');
+  if (po) {
+    po.addEventListener('click', function (e) {
+      if (e.target === po) closePlan();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !po.hidden) closePlan();
+    });
+  }
+  $('#planStage').addEventListener('change', function () {
+    plan.stage = this.value; savePlan(); fillPlanGrade(); fillPlanSem();
+    fillPlanWeek(currentSem()); renderPlan();
+  });
+  $('#planGrade').addEventListener('change', function () {
+    plan.grade = this.value; savePlan(); fillPlanSem();
+    fillPlanWeek(currentSem()); renderPlan();
+  });
+  $('#planSem').addEventListener('change', function () {
+    plan.sem = this.value; savePlan();
+    var sem = window.TEACH.semesters.filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+    fillPlanWeek(sem);
+    renderPlan();
+  });
+  var pw = $('#planWeek');
+  if (pw) pw.addEventListener('change', function () {
+    plan.week = this.value; savePlan(); renderPlan();
+  });
   $('#closeModal').addEventListener('click', closeQuiz);
+  $('#quizReadBtn').addEventListener('click', speakQuizQuestion);
   $('#modal').addEventListener('click', function (e) {
     if (e.target === $('#modal')) closeQuiz();
   });
@@ -24685,7 +25728,18 @@ canvas#board {
   function applyHash() {
     var h = decodeURIComponent(location.hash.slice(1));
     if (!h) return false;
-    var parts = h.split('@');
+    var params = h.split('&');
+    var lessonPart = params[0];
+    /* ver=sz / ver=common 深链：切换教材版本并记住 */
+    params.slice(1).forEach(function (p) {
+      var m = p.match(/^ver=(\w+)$/);
+      if (m && /^(sz|gz|fs|dg|common)$/.test(m[1])) {
+        ver = m[1];
+        try { localStorage.setItem(VERKEY, ver); } catch (e) {}
+        if (verSel) verSel.value = /^(sz|gz|fs|dg)$/.test(ver) ? ver : 'common';
+      }
+    });
+    var parts = lessonPart.split('@');
     var l = L_ALL.filter(function (x) { return x.id === parts[0]; })[0];
     if (!l) return false;
     state.stage = l.stage;
@@ -24708,6 +25762,8 @@ canvas#board {
   renderSubjectTabs();
   renderProgress();
   if (!applyHash()) load(L_ALL[0].id);
+  renderPlanBtn();
+  updateExamCard();
   lastTs = performance.now();
   requestAnimationFrame(tick);
 })();

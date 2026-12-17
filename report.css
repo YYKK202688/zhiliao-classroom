@@ -1,0 +1,179 @@
+/* 学习报告页样式 */
+
+:root {
+  --bg: #FBF6EE;
+  --card: #FFFDF9;
+  --ink: #2B2622;
+  --ink2: #6B6157;
+  --muted: #9A8F82;
+  --line: #EFE3D4;
+  --accent: #E8734A;
+  --gold: #F0A93C;
+  --teal: #2F8F7A;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(900px 500px at 20% 0%, #FFF4E6 0%, var(--bg) 60%);
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  min-height: 100%;
+}
+
+.rp { max-width: 860px; margin: 0 auto; padding: 18px 20px 40px; }
+
+.rp-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+
+.rp-head h1 { font-size: 20px; margin: 0; font-weight: 800; letter-spacing: .01em; }
+
+.back {
+  font-size: 13px; color: var(--accent); text-decoration: none;
+  border: 1px solid #F2CDBC; background: #FFF6EE; padding: 6px 12px; border-radius: 999px;
+}
+.back:hover { background: #FFEDE0; }
+
+.date { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+/* 概览卡片 */
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin-bottom: 22px;
+}
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 16px; box-shadow: 0 8px 20px rgba(140, 105, 70, .06);
+}
+
+.card .v { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.card .l { font-size: 12px; color: var(--ink2); margin-top: 4px; }
+.card .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* 区块 */
+.block {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 18px; margin-bottom: 16px;
+}
+
+.block h2 { font-size: 14px; margin: 0 0 12px; font-weight: 800; color: var(--ink); }
+
+/* 学科条形 */
+.bars { display: flex; flex-direction: column; gap: 9px; }
+
+.bar-row {
+  display: grid; grid-template-columns: 72px 1fr 64px; gap: 10px;
+  align-items: center; font-size: 12px;
+}
+.bar-row .nm { color: var(--ink2); }
+.bar-track { height: 10px; border-radius: 999px; background: #F3E9DC; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+.bar-row .num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* 学段 */
+.stages { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.stage-chip {
+  flex: 1 1 150px; border: 1px solid var(--line); border-radius: 14px;
+  padding: 11px 13px; background: #FFFCF7;
+}
+.stage-chip .st { font-size: 12px; color: var(--ink2); }
+.stage-chip .big { font-size: 20px; font-weight: 800; margin-top: 3px; }
+.stage-chip .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* 最近 7 天 */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; }
+.day-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.day-bar-wrap {
+  height: 84px; width: 100%; display: flex; align-items: flex-end;
+  background: #F7EFE4; border-radius: 8px; overflow: hidden;
+}
+.day-bar {
+  display: block; width: 100%;
+  background: linear-gradient(180deg, #F2A65A, #E8734A);
+  border-radius: 8px 8px 0 0; transition: height .4s ease;
+}
+.day-col.today .day-bar { background: linear-gradient(180deg, #34A87C, #2F8F7A); }
+.day-num { font-size: 10.5px; color: var(--ink2); min-height: 13px; }
+.day-lbl { font-size: 11px; color: var(--muted); }
+
+/* 小卷趋势 */
+.tr-row {
+  display: grid; grid-template-columns: 58px 1fr 44px; gap: 9px;
+  align-items: center; font-size: 12px; margin-bottom: 8px;
+}
+.tr-tag { color: var(--ink2); }
+.tr-track { height: 12px; background: #F3E9DC; border-radius: 999px; overflow: hidden; }
+.tr-fill { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+.tr-fill.good { background: linear-gradient(90deg, #4BC08A, #2F8F7A); }
+.tr-fill.mid { background: linear-gradient(90deg, #FFCB6B, #F0A93C); }
+.tr-fill.low { background: linear-gradient(90deg, #F08A5D, #DC5B4A); }
+.tr-num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* 错题 */
+.wrong-wrap { display: flex; flex-direction: column; gap: 10px; }
+.wrong-line { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); }
+.w-pill {
+  background: #FDEDE6; border: 1px solid #F5D2C0; color: #B0562E;
+  border-radius: 999px; padding: 4px 11px; font-size: 12px;
+}
+.w-item {
+  display: flex; align-items: center; gap: 8px;
+  border-top: 1px dashed var(--line); padding-top: 8px; font-size: 12.5px;
+}
+.w-item a { color: var(--ink); text-decoration: none; flex: 1; }
+.w-item a:hover { color: var(--accent); }
+.w-item .cnt { color: #B0562E; font-weight: 700; }
+
+/* 周卷历史 */
+.weekly-list { display: flex; flex-direction: column; gap: 8px; }
+.wk-row {
+  display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; background: #FFFCF7;
+}
+.wk-row .tag {
+  font-size: 11px; background: #FFF1E6; border: 1px solid #F3D6BE; color: #B0562E;
+  border-radius: 8px; padding: 2px 8px;
+}
+.wk-row .name { flex: 1; color: var(--ink); }
+.wk-row .score { font-weight: 800; }
+.wk-row .score.good { color: var(--teal); }
+.wk-row .score.mid { color: var(--gold); }
+
+/* 徽章 */
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: flex; align-items: center; gap: 6px; font-size: 12px;
+  border-radius: 999px; padding: 5px 12px;
+  background: #F6EFE4; border: 1px solid var(--line); color: #A79A8B;
+}
+.badge.on {
+  background: linear-gradient(135deg, #FFF2D9, #FFE6BE);
+  border-color: #F0CB92; color: #8A5A1E; font-weight: 700;
+}
+
+.empty { font-size: 12.5px; color: var(--muted); line-height: 1.8; }
+
+.rp-foot { text-align: center; margin-top: 18px; }
+.rp-foot a { color: var(--accent); font-size: 13px; text-decoration: none; border-bottom: 1px dashed #E9B99D; }
+
+@media (max-width: 560px) {
+  .rp { padding: 14px 13px 32px; }
+  .rp-head h1 { font-size: 17px; }
+  .bar-row { grid-template-columns: 58px 1fr 52px; gap: 7px; font-size: 11.5px; }
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .card .v { font-size: 20px; }
+}
+.mini-link {
+  display: inline-block;
+  margin: 2px 0 10px;
+  font-size: 12px;
+  color: #B0562E;
+  background: #FFF4EC;
+  border: 1px solid #F0C9B4;
+  border-radius: 999px;
+  padding: 5px 12px;
+  text-decoration: none;
+}
+.mini-link:hover { background: #FFE9D8; border-color: #E8734A; }

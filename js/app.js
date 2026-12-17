@@ -264,7 +264,7 @@
   function renderList() {
     var box = $('#lessonList');
     box.innerHTML = '';
-    filtered().forEach(function (l) {
+    applyVersionOrder(filtered()).forEach(function (l) {
       var b = document.createElement('button');
       b.className = 'lesson-card' +
         (state.lesson && l.id === state.lesson.id ? ' on' : '') +
@@ -341,6 +341,9 @@
     renderParams();
     renderSteps();
     renderNotes();
+    var firstStep = (l.steps && l.steps[0]) ? l.steps[0].text : '准备好了吗？点击播放吧。';
+    $('#stepBadge').textContent = '第 1 步';
+    $('#captionText').textContent = firstStep;
 
     hint.classList.remove('hide');
     hint.textContent = '▶ 点击播放，跟着动画学一遍';
@@ -645,15 +648,42 @@
     voiceBtn.hidden = true;
   }
 
+  /* ---------------- iOS 安装提示 ---------------- */
+
+  (function () {
+    var hint = $('#iosHint');
+    if (!hint) return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    var closed = false;
+    try { closed = localStorage.getItem('zhiliao.ioshint.closed') === '1'; } catch (e) {}
+    if (!isIOS || standalone || closed) return;
+    hint.hidden = false;
+    var closeBtn = $('#iosHintClose');
+    if (closeBtn) closeBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      hint.hidden = true;
+      try { localStorage.setItem('zhiliao.ioshint.closed', '1'); } catch (err) {}
+    });
+  })();
+
   /* ---------------- 测验 ---------------- */
   function speakQuizQuestion() {
     var l = state.lesson;
     if (!l) return;
     if (!Voice.isEnabled()) return;
-    if (Narrator.play(l.id, 'quiz', 1, null)) return;
+    /* 乱序后顺序与原序不同时，预生成音频的“选项A/B”会对不上，改用系统语音按画面顺序读 */
+    var sameOrder = !quizShuf || (quizShuf.answer === l.quiz.answer &&
+      quizShuf.opts.every(function (o, i) { return o === l.quiz.opts[i]; }));
+    if (sameOrder && Narrator.play(l.id, 'quiz', 1, null)) return;
     var letters = ['A', 'B', 'C', 'D'];
     var q = l.quiz.q || '';
-    var parts = l.quiz.opts.map(function (opt, i) {
+    var opts = quizShuf ? quizShuf.opts : l.quiz.opts;
+    var parts = opts.map(function (opt, i) {
       return '选项 ' + letters[i] + '，' + String(opt).replace(/<[^>]*>/g, '');
     });
     Voice.speak('小测题目。' + q.replace(/<[^>]*>/g, '') + '。' + parts.join('。') + '。', state.speed);
@@ -666,12 +696,39 @@
     Voice.speak((right ? '答对啦！' : '再想想。') + String(why || '').replace(/<[^>]*>/g, ''), state.speed);
   }
 
+  /* ---------------- 错题本（与闯关模式共用存储） ---------------- */
+
+  var WKEY = 'zhiliao.wrongbook.v1';
+  function wrongMap() {
+    try { return JSON.parse(localStorage.getItem(WKEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function recordWrong(id) {
+    var w = wrongMap();
+    if (!w[id]) w[id] = { n: 0, t: 0 };
+    w[id].n++;
+    w[id].t = Date.now();
+    try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) {}
+  }
+  function inWrong(id) { return !!wrongMap()[id]; }
+  /* 选项乱序：正确答案不再固定落在 A */
+  function shuffleQuizOpts(quiz) {
+    var order = [];
+    for (var i = 0; i < quiz.opts.length; i++) order.push(i);
+    for (var j = order.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = order[j]; order[j] = order[k]; order[k] = t;
+    }
+    return { opts: order.map(function (x) { return quiz.opts[x]; }), answer: order.indexOf(quiz.answer) };
+  }
+  var quizShuf = null;
+
   function openQuiz() {
     var l = state.lesson;
     if (!l) return;
     state.playing = false;
     setPlayIcon(false);
 
+    quizShuf = shuffleQuizOpts(l.quiz);
     $('#quizQ').textContent = l.quiz.q;
     var box = $('#quizOptions');
     box.innerHTML = '';
@@ -680,24 +737,27 @@
     fb.hidden = true;
     fb.className = 'feedback';
 
-    l.quiz.opts.forEach(function (opt, i) {
+    quizShuf.opts.forEach(function (opt, i) {
       var b = document.createElement('button');
       b.innerHTML = '<span class="k">' + letters[i] + '</span><span>' + opt + '</span>';
       b.addEventListener('click', function () {
         if (b.dataset.locked === '1') return;
         fb.hidden = false;
-        if (i === l.quiz.answer) {
+        if (i === quizShuf.answer) {
           b.classList.add('right');
           for (var q = 0; q < box.children.length; q++) box.children[q].dataset.locked = '1';
           fb.className = 'feedback';
-          fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why;
+          fb.innerHTML = '<b>答对啦～</b>' + l.quiz.why +
+            (inWrong(l.id) ? '<span class="fb-wb">📕 这题还在错题本里，去闯关模式的错题本复习巩固后就会移出</span>' : '');
           speakQuizResult(true, l.quiz.why);
           markDone(l);
         } else {
           b.classList.add('wrong');
           fb.className = 'feedback bad';
-          fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '');
+          fb.innerHTML = '<b>再想想～</b>' + l.quiz.why.replace(/<b>.*?<\/b>/g, '') +
+            '<span class="fb-wb">📕 已收进错题本，去闯关模式的「错题本」强化复习</span>';
           speakQuizResult(false, l.quiz.why);
+          recordWrong(l.id);
         }
       });
       box.appendChild(b);
@@ -714,6 +774,415 @@
   }
 
   $('#quizBtn').addEventListener('click', openQuiz);
+
+  /* 闯关模式入口 */
+  function goGame() { location.href = 'game.html'; }
+  var ge = $('#gameEntry');
+  if (ge) {
+    ge.addEventListener('click', goGame);
+    ge.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goGame(); }
+    });
+  }
+  var gb = $('#gameBtn');
+  if (gb) gb.addEventListener('click', goGame);
+
+  /* ---------------- 教材版本（深圳北师大数学序） ---------------- */
+
+  var VERKEY = 'zhiliao.ver';
+  var ver = 'common';
+  try { ver = localStorage.getItem(VERKEY) || 'common'; } catch (e) {}
+
+  function applyVersionOrder(list) {
+    if (ver !== 'sz' || state.stage !== '初中' || !window.TEACH || !TEACH.bjsdMath) return list;
+    var idx = {};
+    TEACH.bjsdMath.forEach(function (no, i) { idx[no] = i; });
+    return list.slice().sort(function (a, b) {
+      var ia = idx[a.no] != null ? idx[a.no] : 999;
+      var ib = idx[b.no] != null ? idx[b.no] : 999;
+      return ia - ib;
+    });
+  }
+
+  var verSel = $('#verSel');
+  if (verSel) {
+    verSel.value = /^(sz|gz|fs|dg)$/.test(ver) ? ver : 'common';
+    verSel.addEventListener('change', function () {
+      ver = verSel.value;
+      try { localStorage.setItem(VERKEY, ver); } catch (e) {}
+      renderList();
+      updateExamCard();
+      var vname = { sz: '深圳 630 分 · 北师大序', gz: '广州 2027 新分值 · 人教序',
+        fs: '佛山 · 省命题 · 北师大序', dg: '东莞 · 省命题 · 人教序' };
+      toast(ver === 'common' ? '已切换通用版：按人教序排列' : '已切换 ' + (vname[ver] || ver));
+    });
+  }
+
+  /* ---------------- 首页本周摘要 + 深圳考情卡 ---------------- */
+
+  function renderPlanBtn() {
+    var T = window.TEACH;
+    var el = planBtn && planBtn.querySelector('.pb-sub');
+    if (!T || !T.semesters || !el) return;
+
+    var stage = plan.stage || state.stage || '小学';
+    var grade = plan.grade, sem = plan.sem;
+    if (!grade || !sem) {
+      var grades = [], sems = [];
+      T.semesters.forEach(function (x) {
+        if (x.stage !== stage) return;
+        if (grades.indexOf(x.grade) < 0) grades.push(x.grade);
+        if (sems.indexOf(x.sem) < 0) sems.push(x.sem);
+      });
+      if (!grade || grades.indexOf(grade) < 0) grade = grades[0];
+      var m = new Date().getMonth() + 1;
+      var defSem = (m >= 9 || m === 1) ? '上' : '下';
+      if (!sem || sems.indexOf(sem) < 0) sem = defSem;
+    }
+
+    var semObj = T.semesters.filter(function (x) {
+      return x.stage === stage && x.grade === grade && x.sem === sem;
+    })[0];
+    if (!semObj) { el.textContent = '按年级·学期学'; return; }
+
+    var wk = schoolWeek();
+    var semWeeks = 0;
+    semObj.subjects[0].units.forEach(function (u) { semWeeks += +u.w || 0; });
+    if (wk > semWeeks) {
+      el.textContent = '假期中 · ' + grade + sem + ' 共 ' + semWeeks + ' 周';
+      return;
+    }
+
+    var now = [];
+    semObj.subjects.forEach(function (sub) {
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        if (wk > acc && wk <= acc + w) now.push(sub.s + '·' + u.n);
+        acc += w;
+      });
+    });
+    if (!now.length) { el.textContent = '按年级·学期学'; return; }
+    var line = '本周第 ' + wk + ' 周：' + now.slice(0, 2).join('、') +
+      (now.length > 2 ? ' 等 ' + now.length + ' 科' : '');
+
+    /* 周卷成绩 */
+    try {
+      var wall = JSON.parse(localStorage.getItem('zhiliao.weekly.v1') || '{}') || {};
+      var wres = wall[stage + '|' + grade + '|' + sem + '|' + wk];
+      if (wres && wres.total) {
+        line += ' · 小卷 ' + wres.ok + '/' + wres.total;
+      }
+    } catch (e) {}
+
+    el.textContent = line;
+  }
+
+  function updateExamCard() {
+    var c = $('#examCard');
+    if (!c) return;
+    var D = window.EXAM_DATA || {};
+    var data = D[ver];
+    if (!data) { c.hidden = true; c.innerHTML = ''; return; }
+    c.hidden = false;
+    c.className = 'exam-card ' + ver + (data.verified ? '' : ' pending');
+    c.innerHTML = data.lines.join('<br>');
+  }
+
+  /* ---------------- 学期计划 ---------------- */
+
+  var PKEY2 = 'zhiliao.plan';
+  var plan = { stage: null, grade: null, sem: null };
+  try {
+    plan = JSON.parse(localStorage.getItem(PKEY2) || '{}') || plan;
+  } catch (e) {}
+
+  function savePlan() { try { localStorage.setItem(PKEY2, JSON.stringify(plan)); } catch (e) {} }
+
+  function openPlan() {
+    var T = window.TEACH;
+    if (!T || !T.semesters) return;
+    var stages = [];
+    T.semesters.forEach(function (s) {
+      if (stages.indexOf(s.stage) < 0) stages.push(s.stage);
+    });
+    var st = $('#planStage');
+    st.innerHTML = '';
+    stages.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x;
+      st.appendChild(o);
+    });
+    if (stages.indexOf(plan.stage) < 0) plan.stage = state.stage || stages[0];
+    st.value = plan.stage;
+    fillPlanGrade();
+    fillPlanSem();
+    fillPlanWeek(currentSem());
+    renderPlan();
+    $('#planOverlay').hidden = false;
+  }
+
+  function closePlan() {
+    $('#planOverlay').hidden = true;
+    renderPlanBtn();
+  }
+
+  function gradesOf(stage) {
+    var out = [];
+    window.TEACH.semesters.forEach(function (s) {
+      if (s.stage === stage && out.indexOf(s.grade) < 0) out.push(s.grade);
+    });
+    return out;
+  }
+
+  function fillPlanGrade() {
+    var g = $('#planGrade');
+    g.innerHTML = '';
+    gradesOf(plan.stage).forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x;
+      g.appendChild(o);
+    });
+    if (gradesOf(plan.stage).indexOf(plan.grade) < 0) plan.grade = gradesOf(plan.stage)[0];
+    g.value = plan.grade;
+  }
+
+  function fillPlanSem() {
+    var sems = [];
+    window.TEACH.semesters.forEach(function (s) {
+      if (s.stage === plan.stage && s.grade === plan.grade && sems.indexOf(s.sem) < 0) sems.push(s.sem);
+    });
+    var el = $('#planSem');
+    el.innerHTML = '';
+    sems.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; o.textContent = x + '学期';
+      el.appendChild(o);
+    });
+    if (sems.indexOf(plan.sem) < 0) plan.sem = sems[0];
+    el.value = plan.sem;
+  }
+
+  /* 当前周（按校历估算：第一学期 9/1 开学，第二学期 2/17 开学） */
+  function schoolWeek() {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth() + 1;
+    var start;
+    if (m >= 9) start = new Date(y, 8, 1);
+    else if (m === 1) start = new Date(y - 1, 8, 1);
+    else start = new Date(y, 1, 17);
+    var wk = Math.floor((now - start) / (7 * 86400000)) + 1;
+    return Math.max(1, Math.min(22, wk));
+  }
+
+  function maxWeeks(sem) {
+    var m = 1;
+    sem.subjects.forEach(function (sj) {
+      var sum = sj.units.reduce(function (a, u) { return a + (+u.w || 0); }, 0);
+      m = Math.max(m, Math.ceil(sum));
+    });
+    return Math.min(24, m);
+  }
+
+  function currentSem() {
+    return (window.TEACH.semesters || []).filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+  }
+
+  function fillPlanWeek(sem) {
+    var el = $('#planWeek');
+    if (!el) return;
+    var auto = schoolWeek();
+    var max = sem ? maxWeeks(sem) : 20;
+    el.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = 'auto';
+    o0.textContent = '自动（第 ' + auto + ' 周）';
+    el.appendChild(o0);
+    for (var i = 1; i <= max; i++) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = '第 ' + i + ' 周';
+      el.appendChild(o);
+    }
+    if (!plan.week) plan.week = 'auto';
+    if (plan.week !== 'auto' && parseInt(plan.week, 10) > max) plan.week = 'auto';
+    el.value = plan.week;
+  }
+
+  function renderPlan() {
+    var T = window.TEACH;
+    var sem = T.semesters.filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+    var box = $('#planBody');
+    box.innerHTML = '';
+    if (!sem) return;
+
+    var auto = schoolWeek();
+    var wk = plan.week === 'auto' || !plan.week ? auto : parseInt(plan.week, 10);
+
+    /* 先算出各科本周覆盖的单元 */
+    var nowUnits = [];
+    sem.subjects.forEach(function (sub) {
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        if (wk > acc && wk <= acc + w) nowUnits.push(mkNow(sub.s, u));
+        acc += w;
+      });
+    });
+
+    var focus = document.createElement('div');
+    focus.className = 'plan-focus';
+    focus.innerHTML = '<b>学情重点</b>' + sem.focus;
+    box.appendChild(focus);
+
+    var sm = document.createElement('div');
+    sm.className = 'pl-summary';
+    sm.innerHTML = '<span class="sm-tag">第 ' + wk + ' 周' +
+      (plan.week === 'auto' || !plan.week ? '·自动' : '') + '</span>' +
+      (nowUnits.length
+        ? '<b>本周进度：</b>' + nowUnits.join('　｜　')
+        : '本周没有对应单元（可能在假期或已超出该学期周数）');
+    box.appendChild(sm);
+
+    /* 本周小卷入口（按本周单元组卷 10 题，在闯关模式里作答） */
+    var wkKey = plan.stage + '|' + plan.grade + '|' + plan.sem + '|' + wk;
+    var wbest = null;
+    try {
+      var wall = JSON.parse(localStorage.getItem('zhiliao.weekly.v1') || '{}') || {};
+      wbest = wall[wkKey] || null;
+    } catch (e) {}
+    var wrap = document.createElement('div');
+    wrap.innerHTML = weeklyEntryHtml(wkKey, wbest);
+    var wbBtn = wrap.querySelector('#weeklyBtn');
+    if (wbBtn) wbBtn.addEventListener('click', function () {
+      location.href = 'game.html#weekly=' + encodeURIComponent(wkKey);
+    });
+    while (wrap.firstChild) box.appendChild(wrap.firstChild);
+
+    sem.subjects.forEach(function (sub) {
+      var h = document.createElement('div');
+      h.className = 'pl-subject';
+      h.textContent = sub.s + '（' + sub.units.length + ' 个单元）';
+      box.appendChild(h);
+
+      var acc = 0;
+      sub.units.forEach(function (u) {
+        var w = +u.w || 0;
+        var isNow = wk > acc && wk <= acc + w;
+        var fromW = Math.floor(acc) + 1;
+        acc += w;
+
+        var d = document.createElement('div');
+        d.className = 'pl-unit' + (isNow ? ' now' : '');
+        var head = '<div class="u-head"><span class="u-name">' + u.n + '</span>' +
+          (isNow ? '<span class="pl-now-badge">本周</span>' : '') +
+          '<span class="u-week">约 ' + u.w + ' 周 · 第 ' + fromW + ' 周起</span></div>' +
+          '<div class="u-pts">' + u.pts + '</div>' +
+          '<div class="u-lv">分层：' + u.lv + '</div>';
+        d.innerHTML = head;
+        if (u.les && u.les.length) {
+          var chips = document.createElement('div');
+          chips.className = 'pl-chips';
+          var cl = document.createElement('span');
+          cl.className = 'cl';
+          cl.textContent = '微课：';
+          chips.appendChild(cl);
+          u.les.forEach(function (no) {
+            var key = no < 10 ? '0' + no : '' + no;
+            var lesson = L_ALL.filter(function (l) { return l.no === key; })[0];
+            if (!lesson) return;
+            var chip = document.createElement('button');
+            chip.className = 'pl-chip';
+            chip.type = 'button';
+            chip.textContent = no + ' ' + lesson.title;
+            chip.title = '点开学习：' + lesson.title;
+            chip.addEventListener('click', function () {
+              closePlan();
+              state.stage = lesson.stage;
+              state.subject = '全部';
+              renderStageTabs();
+              renderSubjectTabs();
+              load(lesson.id);
+            });
+            chips.appendChild(chip);
+          });
+          d.appendChild(chips);
+        }
+        box.appendChild(d);
+      });
+    });
+
+    if (nowUnits.length) {
+      var first = box.querySelector('.pl-unit.now');
+      if (first) first.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function mkNow(subject, u) {
+    return subject + '·' + u.n;
+  }
+
+  function weeklyEntryHtml(wkKey, wbest) {
+    var sub = wbest
+      ? '已测：最高 ' + wbest.ok + '/' + wbest.total + '（' + wbest.date + '）· 再测一轮'
+      : '按本周单元出题 · 错题自动进错题本';
+    /* 单文件版没有 print.html，不显示打印入口 */
+    var isSingle = (document.body.getAttribute('data-single') === '1');
+    var printLink = isSingle ? '' :
+      '<a class="weekly-btn wk-print" href="print.html?mode=week&key=' + encodeURIComponent(wkKey) + '">' +
+      '<span class="wk-ico">🖨</span>' +
+      '<span class="wk-txt"><b>打印本周练习卷</b>' +
+      '<span class="wk-sub">A4 卷面 · 含参考答案页 · 可另存 PDF</span></span>' +
+      '<span class="wk-go wk-go-green">打开</span></a>' +
+      '<a class="weekly-btn wk-book" href="print.html?mode=book&key=' + encodeURIComponent(wkKey.split('|').slice(0, 3).join('|')) + '">' +
+      '<span class="wk-ico">📚</span>' +
+      '<span class="wk-txt"><b>打印整册练习册</b>' +
+      '<span class="wk-sub">按单元分章 · 每章最多 5 题 · 末页统一答案</span></span>' +
+      '<span class="wk-go wk-go-purple">生成</span></a>';
+    return '<button class="weekly-btn" id="weeklyBtn" type="button">' +
+      '<span class="wk-ico">📝</span>' +
+      '<span class="wk-txt"><b>本周小卷 · 10 题</b>' +
+      '<span class="wk-sub">' + sub + '</span></span>' +
+      '<span class="wk-go">开始</span></button>' + printLink;
+  }
+
+  var planBtn = $('#planBtn');
+  if (planBtn) planBtn.addEventListener('click', openPlan);
+  var planClose = $('#planClose');
+  if (planClose) planClose.addEventListener('click', closePlan);
+  var po = $('#planOverlay');
+  if (po) {
+    po.addEventListener('click', function (e) {
+      if (e.target === po) closePlan();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !po.hidden) closePlan();
+    });
+  }
+  $('#planStage').addEventListener('change', function () {
+    plan.stage = this.value; savePlan(); fillPlanGrade(); fillPlanSem();
+    fillPlanWeek(currentSem()); renderPlan();
+  });
+  $('#planGrade').addEventListener('change', function () {
+    plan.grade = this.value; savePlan(); fillPlanSem();
+    fillPlanWeek(currentSem()); renderPlan();
+  });
+  $('#planSem').addEventListener('change', function () {
+    plan.sem = this.value; savePlan();
+    var sem = window.TEACH.semesters.filter(function (s) {
+      return s.stage === plan.stage && s.grade === plan.grade && s.sem === plan.sem;
+    })[0];
+    fillPlanWeek(sem);
+    renderPlan();
+  });
+  var pw = $('#planWeek');
+  if (pw) pw.addEventListener('change', function () {
+    plan.week = this.value; savePlan(); renderPlan();
+  });
   $('#closeModal').addEventListener('click', closeQuiz);
   $('#quizReadBtn').addEventListener('click', speakQuizQuestion);
   $('#modal').addEventListener('click', function (e) {
@@ -771,7 +1240,18 @@
   function applyHash() {
     var h = decodeURIComponent(location.hash.slice(1));
     if (!h) return false;
-    var parts = h.split('@');
+    var params = h.split('&');
+    var lessonPart = params[0];
+    /* ver=sz / ver=common 深链：切换教材版本并记住 */
+    params.slice(1).forEach(function (p) {
+      var m = p.match(/^ver=(\w+)$/);
+      if (m && /^(sz|gz|fs|dg|common)$/.test(m[1])) {
+        ver = m[1];
+        try { localStorage.setItem(VERKEY, ver); } catch (e) {}
+        if (verSel) verSel.value = /^(sz|gz|fs|dg)$/.test(ver) ? ver : 'common';
+      }
+    });
+    var parts = lessonPart.split('@');
     var l = L_ALL.filter(function (x) { return x.id === parts[0]; })[0];
     if (!l) return false;
     state.stage = l.stage;
@@ -794,6 +1274,8 @@
   renderSubjectTabs();
   renderProgress();
   if (!applyHash()) load(L_ALL[0].id);
+  renderPlanBtn();
+  updateExamCard();
   lastTs = performance.now();
   requestAnimationFrame(tick);
 })();

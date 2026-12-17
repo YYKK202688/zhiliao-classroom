@@ -26,12 +26,50 @@
       </div>
     </div>
 
+<!-- ios-hint -->
+    <a class="ios-hint" id="iosHint" href="ios.html" hidden>
+      <span>📲 iPhone/iPad？安装到主屏幕，全屏离线用</span>
+      <b id="iosHintClose">✕</b>
+    </a>
+    <!-- /ios-hint -->
+
     <div class="filter">
       <div class="stage-tabs" id="stageTabs" role="tablist"></div>
       <div class="subject-tabs" id="subjectTabs"></div>
     </div>
 
     <div class="lesson-list" id="lessonList"></div>
+
+    <div class="game-entry" id="gameEntry" role="button" tabindex="0">
+      <div class="ge-ico">🎮</div>
+      <div class="ge-txt">
+        <b>闯关模式</b>
+        <span>边玩边学 · 连击爆星</span>
+      </div>
+      <div class="ge-go">开始</div>
+    </div>
+
+    <!-- report-entry -->
+    <!-- parent-entry -->
+    <a class="plan-btn parent-btn" id="parentBtn" href="parent.html">👨‍👩‍👧 家长看板<span class="pb-sub">只读进度 · 给家长看</span></a>
+    <!-- /parent-entry -->
+
+    <a class="plan-btn report-btn" id="reportBtn" href="report.html">📊 学习报告<span class="pb-sub">掌握度 · 错题 · 小卷趋势</span></a>
+    <!-- /report-entry -->
+
+    <button class="plan-btn" id="planBtn" type="button">📅 学期计划<span class="pb-sub">按年级·学期学</span></button>
+
+    <label class="ver-row">教材版本
+      <select id="verSel">
+        <option value="common">通用 · 人教序</option>
+        <option value="sz">深圳 · 北师大序 · 630 分</option>
+        <option value="gz">广州 · 人教序 · 2027 新分值</option>
+        <option value="fs">佛山 · 北师大序 · 省命题</option>
+        <option value="dg">东莞 · 人教序 · 省命题</option>
+      </select>
+    </label>
+
+    <div class="exam-card" id="examCard" hidden></div>
 
     <div class="tip-card">
       <b>三步学习法</b>
@@ -69,6 +107,7 @@
           <p id="lessonSub">把整体平均分，才有几分之一</p>
         </div>
         <div class="ph-right">
+          <button class="btn game" id="gameBtn">🎮 闯关</button>
           <button class="btn ghost" id="quizBtn">课后小测</button>
           <button class="btn" id="replayBtn">重播</button>
         </div>
@@ -118,6 +157,22 @@
       </section>
     </div>
   </main>
+</div>
+
+<div class="plan-overlay" id="planOverlay" hidden>
+  <div class="plan-panel" role="dialog" aria-modal="true" aria-label="学期计划">
+    <div class="plan-top">
+      <b>📅 学期计划</b>
+      <div class="plan-filters">
+        <select id="planStage"></select>
+        <select id="planGrade"></select>
+        <select id="planSem"></select>
+        <select id="planWeek" title="周次"></select>
+      </div>
+      <button class="close" id="planClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="plan-body" id="planBody"></div>
+  </div>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -177,7 +232,9 @@
 <script src="js/anim-high11.js"></script>
 <script src="js/anim-high12.js"></script>
 <script src="js/lessons.js"></script>
+<script src="js/exam-data.js"></script>
 <script src="js/audio-manifest.js"></script>
+<script src="js/teaching-data.js"></script>
 <script src="js/app.js"></script>
 <!-- pwa:sw -->
 <script>

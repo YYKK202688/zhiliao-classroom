@@ -1,0 +1,202 @@
+/* 练习卷打印样式：屏幕预览 + A4 打印两态 */
+:root {
+  --ink: #2B2622;
+  --ink2: #6B6157;
+  --muted: #9A8F82;
+  --line: #D8CCBC;
+  --accent: #E8734A;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #E9E2D6;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+/* 工具条（仅屏幕） */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #FFFDF9;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(60, 40, 20, .08);
+}
+
+.tb {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.tb:hover { border-color: var(--accent); color: var(--accent); }
+
+.tb.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tb-title { font-weight: 800; margin-right: auto; }
+
+/* 卷面 */
+.paper { max-width: 760px; margin: 18px auto 40px; }
+
+.sheet {
+  background: #fff;
+  border-radius: 6px;
+  padding: 34px 40px 44px;
+  box-shadow: 0 4px 16px rgba(60, 40, 20, .12);
+  margin-bottom: 22px;
+}
+
+.paper-head { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+
+.paper-head h1 { font-size: 20px; margin: 0 0 8px; letter-spacing: .06em; }
+
+.paper-head .meta { font-size: 12px; color: var(--ink2); display: flex; justify-content: space-between; }
+
+.paper-head .meta b { color: var(--ink); }
+
+.q-item { padding: 12px 0 4px; page-break-inside: avoid; }
+
+.q-item .src {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid #F0C9B4;
+  background: #FFF4EC;
+  border-radius: 6px;
+  padding: 1px 8px;
+  margin-bottom: 5px;
+}
+
+.q-item .q { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 4px 0 8px; }
+
+.q-item .opt { font-size: 13.5px; line-height: 1.5; padding: 2px 0 2px 1.6em; text-indent: -1.6em; }
+
+.q-item .opt b { display: inline-block; width: 1.4em; font-weight: 700; }
+
+.answers { page-break-before: always; }
+
+.answers h2 {
+  font-size: 17px;
+  text-align: center;
+  letter-spacing: .1em;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 10px;
+}
+
+.ans-item {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  page-break-inside: avoid;
+}
+
+.ans-item .no { font-weight: 800; flex: 0 0 2.2em; }
+
+.ans-item .key {
+  flex: 0 0 auto;
+  color: #2F8F7A;
+  font-weight: 800;
+  background: #EDF7F3;
+  border-radius: 6px;
+  padding: 0 8px;
+}
+
+.ans-item .why { color: var(--ink2); }
+
+.answers.hide { display: none; }
+
+.empty {
+  max-width: 560px;
+  margin: 60px auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 26px;
+  text-align: center;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* 打印态：隐藏工具条，纸面平铺 */
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none !important; }
+  .paper { margin: 0; max-width: none; }
+  .sheet {
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+  }
+  @page { margin: 16mm 14mm; }
+}
+
+/* 整册练习册：章标题 / 卷注 / 上次成绩 */
+.paper-note {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 7px 0 0;
+}
+
+.last-score {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #B0562E;
+}
+
+.chapter {
+  margin: 18px 0 4px;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.chapter .ch-no {
+  display: inline-block;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 1px 8px;
+  margin-right: 8px;
+}
+
+.chapter small { font-weight: 400; color: var(--muted); font-size: 11px; }
+
+.ch-pts {
+  font-size: 11.5px;
+  color: var(--ink2);
+  padding: 2px 0 6px;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.ans-foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 14px;
+}

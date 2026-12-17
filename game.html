@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#E8734A" />
+<title>知了闯关 · 边玩边学</title>
+<link rel="stylesheet" href="game.css" />
+</head>
+<body>
+<div id="app">
+
+  <header class="hud">
+    <button class="back" id="backBtn" aria-label="返回" hidden>←</button>
+    <div class="hud-mid">
+      <div class="lv-row">
+        <b id="lvNum">Lv.1</b>
+        <span id="xpText">0 / 100</span>
+      </div>
+      <div class="xpbar"><i id="xpFill"></i></div>
+    </div>
+    <div class="hud-right">
+      <div class="stat fire" title="连续学习天数">🔥 <span id="streakNum">0</span></div>
+      <div class="stat gold" title="累计星星">★ <span id="starNum">0</span></div>
+    </div>
+  </header>
+
+  <!-- 首页 -->
+  <section class="screen on" id="screenHome">
+    <div class="hero">
+      <h1>知了闯关</h1>
+      <p>把 200 个知识点变成关卡：答对爆星星、连对加倍、通关解锁新岛屿。<br />边玩边学，越学越想学。</p>
+      <button class="btn-main" id="playBtn">开始闯关</button>
+      <div class="badge-line">
+        <span>🎙️ 题目有配音</span>
+        <span>🔥 连击加成</span>
+        <span>🎁 每 5 星开宝箱</span>
+      </div>
+    </div>
+
+    <div class="daily" id="dayCard">
+      <div class="flame" id="dayFlame">🔥</div>
+      <div>
+        <div class="t1" id="dayTitle">今天还没开始哦</div>
+        <div class="t2" id="daySub">每天来玩一关，连续天数会累计</div>
+      </div>
+    </div>
+
+    <button class="daily wb" id="wrongCard" type="button">
+      <div class="flame wb-ico">📕</div>
+      <div>
+        <div class="t1">错题本 <span class="wb-badge" id="wbBadge" hidden>0</span></div>
+        <div class="t2" id="wrongSub">还没有错题，太棒啦</div>
+      </div>
+      <div class="wb-go">复习 ›</div>
+    </button>
+    <div class="wb-subjects" id="wbSubjects" hidden></div>
+
+    <button class="daily dc" id="dailyCard" type="button">
+      <div class="flame dc-ico">⚡</div>
+      <div>
+        <div class="t1">每日挑战 <span class="dc-badge" id="dailyBadge" hidden>已完成</span></div>
+        <div class="t2" id="dailySub">每天 5 题 · 全对 +30 XP</div>
+      </div>
+    </button>
+
+    <button class="limit-toggle" id="limitToggle" type="button">⏱ 限时：开（15 秒）</button>
+
+    <div class="sect-title">成就徽章</div>
+    <div class="badges" id="badgeBox"></div>
+  </section>
+
+  <!-- 地图 -->
+  <section class="screen" id="screenMap">
+    <div class="stage-tabs" id="stageTabs"></div>
+    <div class="islands" id="islandBox"></div>
+    <div id="chestWrap"></div>
+  </section>
+
+  <!-- 关卡列表 -->
+  <section class="screen" id="screenLevels">
+    <div class="levels-head" id="levelsHead"></div>
+    <div class="level-grid" id="levelBox"></div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="screenQuiz">
+    <div class="quiz-top">
+      <div class="hearts" id="hearts"></div>
+      <div class="q-dots" id="qDots"></div>
+      <div class="combo" id="comboBox"><span class="fire">🔥</span> <span id="comboNum">2</span> 连对</div>
+    </div>
+    <div class="q-timer" id="qTimer"><i id="qTimerBar"></i></div>
+    <div class="q-card">
+      <span class="qtag" id="qTag">知识点</span>
+      <h2 id="qText"></h2>
+    </div>
+    <div class="q-opts" id="optBox"></div>
+    <div id="explainWrap"></div>
+  </section>
+
+  <!-- 结算 -->
+  <section class="screen" id="screenResult"></section>
+
+</div>
+
+<script src="js/lessons.js"></script>
+<script src="js/teaching-data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

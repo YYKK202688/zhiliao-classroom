@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>家长看板 · 知了课堂</title>
+<link rel="stylesheet" href="parent.css" />
+</head>
+<body>
+<div class="pv">
+  <header class="pv-head">
+    <a class="back" href="index.html">← 返回</a>
+    <h1>👨‍👩‍👧 家长看板</h1>
+    <span class="readonly">只读 · 数据仅存本机</span>
+  </header>
+  <div class="disclaimer">这是从本机学习记录自动生成的概览，供家长/老师了解进度用。所有数据保存在这台设备上，不会上传。</div>
+
+  <section class="hero" id="pvHero"></section>
+
+  <section class="block">
+    <h2>📅 本周学习计划</h2>
+    <div id="pvPlan"></div>
+  </section>
+
+  <section class="block">
+    <h2>📚 各科掌握度</h2>
+    <div id="pvSubjects" class="bars"></div>
+  </section>
+
+  <section class="block">
+    <h2>⏱️ 最近 7 天学习时长</h2>
+    <div id="pvStudy"></div>
+  </section>
+
+  <section class="block">
+    <h2>📝 小卷正确率趋势</h2>
+    <div id="pvTrend"></div>
+  </section>
+
+  <section class="block">
+    <h2>📕 错题分布</h2>
+    <a class="mini-link" href="print.html?mode=wrong">🖨 打印错题练习卷</a>
+    <div id="pvWrong"></div>
+  </section>
+
+  <section class="block advice">
+    <h2>💬 给家长的话</h2>
+    <div id="pvAdvice"></div>
+  </section>
+</div>
+<script src="js/lessons.js"></script>
+<script src="js/teaching-data.js"></script>
+<script src="js/parent.js"></script>
+</body>
+</html>

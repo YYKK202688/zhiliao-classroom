@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>学习报告 · 知了课堂</title>
+<link rel="stylesheet" href="report.css" />
+</head>
+<body>
+<div class="rp">
+  <header class="rp-head">
+    <a class="back" href="index.html">← 返回学习</a>
+    <a class="back" href="parent.html" style="margin-left:6px">👨‍👩‍👧 家长看板</a>
+    <h1>📊 学习报告</h1>
+    <div class="date" id="rpDate"></div>
+  </header>
+
+  <section class="cards" id="rpCards"></section>
+
+  <section class="block">
+    <h2>学科掌握度</h2>
+    <div id="rpSubjects" class="bars"></div>
+  </section>
+
+  <section class="block">
+    <h2>学段进度</h2>
+    <div id="rpStages" class="stages"></div>
+  </section>
+
+  <section class="block">
+    <h2>最近 7 天学习时长</h2>
+    <div id="rpStudy"></div>
+  </section>
+
+  <section class="block">
+    <h2>小卷正确率趋势</h2>
+    <div id="rpTrend"></div>
+  </section>
+
+  <section class="block">
+    <h2>错题本</h2>
+    <a class="mini-link" href="print.html?mode=wrong">🖨 打印错题练习卷</a>
+    <div id="rpWrong" class="wrong-wrap"></div>
+  </section>
+
+  <section class="block">
+    <h2>本周小卷历史</h2>
+    <div id="rpWeekly" class="weekly-list"></div>
+  </section>
+
+  <section class="block">
+    <h2>徽章</h2>
+    <div id="rpBadges" class="badges"></div>
+  </section>
+
+  <footer class="rp-foot"><a href="game.html">去闯关 →</a></footer>
+</div>
+<script src="js/lessons.js"></script>
+<script src="js/report.js"></script>
+</body>
+</html>

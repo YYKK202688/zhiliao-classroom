@@ -1,10 +1,21 @@
 /* 知了课堂 · 离线缓存 Service Worker */
-var CACHE = 'zhiliao-v53';
+var CACHE = 'zhiliao-v90';
 var ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
+  './game.html',
+  './game.css',
+  './report.html',
+  './report.css',
+  './print.html',
+  './print.css',
+  './ios.html',
+  './parent.html',
+  './parent.css',
+  './game.html',
+  './game.css',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -52,7 +63,13 @@ var ASSETS = [
   'js/anim-mid9.js',
   'js/app.js',
   'js/audio-manifest.js',
-  'js/lessons.js'
+  'js/exam-data.js',
+  'js/game.js',
+  'js/lessons.js',
+  'js/parent.js',
+  'js/print.js',
+  'js/report.js',
+  'js/teaching-data.js'
 ];
 
 self.addEventListener('install', function (e) {
