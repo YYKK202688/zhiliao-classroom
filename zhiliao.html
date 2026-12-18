@@ -24586,10 +24586,11 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
   /* ---------------- 预生成配音（微软神经网络语音） ---------------- */
   var Narrator = (function () {
     var manifest = window.AUDIO_MANIFEST || {};
-    var audio = new Audio();
-    audio.preload = 'auto';
+    var pool = {};            // src -> Audio（预载池：提前缓冲，切步零等待）
+    var active = null;        // 当前正在播的 Audio
     var awaiting = null;
     var broken = false;
+    var MAX_POOL = 8;
 
     function has(lid, rel) {
       if (broken) return false;
@@ -24600,24 +24601,59 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
       return true;
     }
 
-    audio.addEventListener('error', function () {
-      broken = true;
-      if (awaiting) { var f = awaiting; awaiting = null; f(); }
-    });
+    function srcOf(lid, rel) { return 'audio/' + lid + '/' + rel + '.mp3'; }
+
+    function trim(path) {
+      var keys = Object.keys(pool);
+      for (var i = 0; i < keys.length && Object.keys(pool).length > MAX_POOL; i++) {
+        var k = keys[i];
+        if (k === path || pool[k] === active) continue;
+        try { pool[k].pause(); pool[k].removeAttribute('src'); } catch (e) {}
+        delete pool[k];
+      }
+    }
+
+    function get(path) {
+      var a = pool[path];
+      if (a) return a;
+      try {
+        a = new Audio();
+        a.preload = 'auto';
+        a.addEventListener('error', function () {
+          if (pool[path] === a) delete pool[path];
+          if (active === a && awaiting) { var f = awaiting; awaiting = null; f(); }
+        });
+        a.src = path;
+        try { a.load(); } catch (e) {}
+      } catch (e) {
+        return null;
+      }
+      pool[path] = a;
+      trim(path);
+      return a;
+    }
+
+    /* 预载：把接下来要播的步骤提前缓冲好 */
+    function preload(lid, rel) {
+      if (broken || !has(lid, rel)) return;
+      get(srcOf(lid, rel));
+    }
 
     function play(lid, rel, rate, onFail) {
       if (!has(lid, rel)) return false;
-      var src = 'audio/' + lid + '/' + rel + '.mp3';
+      var path = srcOf(lid, rel);
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      var a = get(path);
+      if (!a) return false;
       try {
-        window.speechSynthesis && window.speechSynthesis.cancel();
-        audio.pause();
-        audio.currentTime = 0;
-        audio.src = src;
-        audio.playbackRate = Math.max(0.5, Math.min(2, rate || 1));
+        if (active && active !== a) { try { active.pause(); } catch (e) {} }
+        active = a;
+        try { a.currentTime = 0; } catch (e) {}
+        a.playbackRate = Math.max(0.5, Math.min(2, rate || 1));
         awaiting = onFail || null;
-        var p = audio.play();
+        var p = a.play();
         if (p && p.catch) p.catch(function () {
-          if (awaiting) { var f = awaiting; awaiting = null; f(); }
+          if (active === a && awaiting) { var f = awaiting; awaiting = null; f(); }
         });
         return true;
       } catch (e) {
@@ -24627,14 +24663,17 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
 
     function stop() {
       awaiting = null;
-      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      try { if (active) { active.pause(); active.currentTime = 0; } } catch (e) {}
+      Object.keys(pool).forEach(function (k) {
+        try { if (pool[k] !== active) pool[k].pause(); } catch (e) {}
+      });
     }
 
     function setRate(r) {
-      try { audio.playbackRate = Math.max(0.5, Math.min(2, r || 1)); } catch (e) {}
+      try { if (active) active.playbackRate = Math.max(0.5, Math.min(2, r || 1)); } catch (e) {}
     }
 
-    return { play: play, stop: stop, setRate: setRate, has: has };
+    return { play: play, stop: stop, setRate: setRate, has: has, preload: preload };
   })();
 
   function speakStep(idx, force) {
@@ -24646,7 +24685,12 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
     stepIndex = idx;
     var lid = state.lesson.id;
     // 优先用预生成配音，没有则回退到系统语音
-    if (Narrator.play(lid, String(idx), state.speed, function () { Voice.speak(st.text, state.speed); })) return;
+    if (Narrator.play(lid, String(idx), state.speed, function () { Voice.speak(st.text, state.speed); })) {
+      // 提前缓冲后面两步，切步时不再等待
+      Narrator.preload(lid, String(idx + 1));
+      Narrator.preload(lid, String(idx + 2));
+      return;
+    }
     Voice.speak(st.text, state.speed);
   }
 
@@ -24809,6 +24853,9 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
     state.playing = false;
     Voice.stop();
     Narrator.stop();
+    /* 选课即预载前两步，点播放立刻出声 */
+    Narrator.preload(l.id, '0');
+    Narrator.preload(l.id, '1');
     stepIndex = -1;
     resetParams();
 
@@ -25252,6 +25299,8 @@ window.TEACH = {"semesters":[{"stage":"小学","grade":"一年级","sem":"上","
     });
 
     $('#modal').hidden = false;
+    Narrator.preload(l.id, 'quiz');
+    Narrator.preload(l.id, 'why');
     speakQuizQuestion();
   }
 
