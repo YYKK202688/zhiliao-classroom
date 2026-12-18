@@ -1,5 +1,5 @@
 /* 知了课堂 · 离线缓存 Service Worker */
-var CACHE = 'zhiliao-v90';
+var CACHE = 'zhiliao-v92';
 var ASSETS = [
   './',
   './index.html',
@@ -75,39 +75,76 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
+      /* 逐个缓存：单个 404 不影响整体，避免 addAll 一处失败让新版永远装不上 */
+      return Promise.all(ASSETS.map(function (u) {
+        return fetch(new Request(u, { cache: 'reload' })).then(function (res) {
+          if (res && res.ok) return c.put(u, res);
+        }).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) {
-        return caches.delete(k);
-      }));
-    }).then(function () {
-      return self.clients.claim();
-    })
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
+var NET_TIMEOUT = 3500;
+
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      if (hit) return hit;
-      return fetch(e.request).then(function (resp) {
-        if (resp && resp.ok && e.request.url.indexOf(self.location.origin) === 0) {
-          var copy = resp.clone();
-          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  /* 音频不拦截：交给浏览器 HTTP 缓存，避免 SW 缓存膨胀到 50MB+ */
+  if (/audio/.test(url.pathname) && /\.mp3$/.test(url.pathname)) return;
+
+  /* HTML 页面：network-first（保证更新立刻生效），超时或离线回退缓存 */
+  var isDoc = req.mode === 'navigate' || req.destination === 'document' ||
+              /\.html$/.test(url.pathname) || url.pathname.slice(-1) === '/';
+  if (isDoc) {
+    e.respondWith(new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          if (!done && hit) { done = true; resolve(hit); }
+        });
+      }, NET_TIMEOUT);
+      fetch(req).then(function (res) {
+        clearTimeout(timer);
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
-        return resp;
+        if (!done) { done = true; resolve(res); }
       }).catch(function () {
-        return caches.match('./index.html');
+        clearTimeout(timer);
+        if (done) return;
+        caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          done = true;
+          resolve(hit || caches.match('./index.html'));
+        });
       });
+    }));
+    return;
+  }
+
+  /* 其他静态资源：stale-while-revalidate（先返回缓存保证速度，同时后台更新） */
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var fetchPromise = fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || fetchPromise;
     })
   );
 });
